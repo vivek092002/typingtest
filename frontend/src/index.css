@@ -1,4 +1,7 @@
 @import "tailwindcss";
+@import "@fontsource/space-grotesk/400.css";
+@import "@fontsource/space-grotesk/500.css";
+@import "@fontsource/space-grotesk/700.css";
 @import "@fontsource/jetbrains-mono/400.css";
 @import "@fontsource/jetbrains-mono/600.css";
 @import "@fontsource/fira-code/400.css";
@@ -32,9 +35,14 @@ body {
     transparent 70%
   );
   color: var(--text-color);
-  font-family: "JetBrains Mono", monospace;
-  transition: background-color 150ms ease, color 150ms ease;
+  font-family: "Space Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
+  transition: background-color 180ms ease, color 180ms ease;
   -webkit-font-smoothing: antialiased;
+}
+
+.font-typing {
+  font-variant-ligatures: contextual;
+  text-rendering: optimizeLegibility;
 }
 
 @keyframes caret-blink {

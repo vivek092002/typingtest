@@ -66,13 +66,14 @@ function loadInitialSettings(): UserSettings {
   }
 }
 
-function loadKeyboardPrefs(): { osLayout: OsKeyboardLayout; marvelThemeId: string } {
+function loadKeyboardOs(): OsKeyboardLayout {
   try {
     const raw = localStorage.getItem(KEYBOARD_PREFS_KEY);
-    if (!raw) return { osLayout: 'mac', marvelThemeId: 'iron_man' };
-    return { osLayout: 'mac', marvelThemeId: 'iron_man', ...JSON.parse(raw) };
+    if (!raw) return 'mac';
+    const parsed = JSON.parse(raw);
+    return parsed.osLayout === 'windows' ? 'windows' : 'mac';
   } catch {
-    return { osLayout: 'mac', marvelThemeId: 'iron_man' };
+    return 'mac';
   }
 }
 
@@ -83,7 +84,7 @@ const QUOTE_OPTIONS = ['short', 'medium', 'long'];
 export function App() {
   const [view, setView] = useState<'type' | 'leaderboard' | 'profile'>('type');
   const [settings, setSettings] = useState<UserSettings>(loadInitialSettings);
-  const [kbPrefs, setKbPrefs] = useState(loadKeyboardPrefs);
+  const [osLayout, setOsLayout] = useState<OsKeyboardLayout>(loadKeyboardOs);
   const [user, setUser] = useState<UserProfile | null>(null);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -102,8 +103,8 @@ export function App() {
   }, [settings]);
 
   useEffect(() => {
-    localStorage.setItem(KEYBOARD_PREFS_KEY, JSON.stringify(kbPrefs));
-  }, [kbPrefs]);
+    localStorage.setItem(KEYBOARD_PREFS_KEY, JSON.stringify({ osLayout }));
+  }, [osLayout]);
 
   useEffect(() => {
     const token = getStoredToken();
@@ -458,6 +459,39 @@ export function App() {
                     </div>
                   )}
                 </div>
+
+                {/* Font Style & Size Controls */}
+                <div className="flex items-center justify-between gap-2 pt-2 border-t border-[var(--sub-color)]/15">
+                  <select
+                    value={settings.fontFamily}
+                    onChange={(e) => updateSettings({ fontFamily: e.target.value })}
+                    className="bg-[var(--bg-color)] px-2 py-1 rounded-md text-[var(--text-color)] focus:outline-none cursor-pointer text-xs flex-1"
+                  >
+                    <option value="JetBrains Mono" className="bg-[var(--sub-alt-color)]">JetBrains Mono</option>
+                    <option value="Fira Code" className="bg-[var(--sub-alt-color)]">Fira Code</option>
+                    <option value="Roboto Mono" className="bg-[var(--sub-alt-color)]">Roboto Mono</option>
+                  </select>
+                  <div className="flex gap-1 bg-[var(--bg-color)] p-0.5 rounded-md">
+                    {[
+                      { label: 'S', size: 20 },
+                      { label: 'M', size: 24 },
+                      { label: 'L', size: 28 },
+                    ].map((opt) => (
+                      <button
+                        key={opt.label}
+                        type="button"
+                        onClick={() => updateSettings({ fontSize: opt.size })}
+                        className={`px-1.5 py-0.5 rounded text-[10px] font-bold cursor-pointer ${
+                          settings.fontSize === opt.size
+                            ? 'bg-[var(--main-color)] text-[var(--bg-color)]'
+                            : 'text-[var(--sub-color)] hover:text-[var(--text-color)]'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
             </aside>
 
@@ -489,12 +523,10 @@ export function App() {
                   smoothCaret={settings.smoothCaret}
                   blindMode={settings.blindMode}
                   showKeyboard={showKeyboard}
-                  osLayout={kbPrefs.osLayout}
-                  marvelThemeId={kbPrefs.marvelThemeId}
-                  onOsLayoutChange={(osLayout) => setKbPrefs((p) => ({ ...p, osLayout }))}
-                  onMarvelThemeChange={(marvelThemeId) =>
-                    setKbPrefs((p) => ({ ...p, marvelThemeId }))
-                  }
+                  osLayout={osLayout}
+                  themeId={settings.theme}
+                  onOsLayoutChange={setOsLayout}
+                  onThemeChange={(theme) => updateSettings({ theme })}
                   onKeyDown={engine.handleKeyDown}
                   onRestart={engine.restartTest}
                   onFinishZen={engine.finishZen}

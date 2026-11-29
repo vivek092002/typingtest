@@ -14,11 +14,31 @@ export interface ThemeTokens {
   errorExtra: string;
 }
 
+export type ThemeUniverse = 'studio' | 'marvel' | 'dc';
+
+export interface KeyboardPalette {
+  subtitle: string;
+  chassisBg: string;
+  chassisBorder: string;
+  alphaBg: string;
+  alphaSkirt: string;
+  alphaText: string;
+  modBg: string;
+  modSkirt: string;
+  modText: string;
+  accentBg: string;
+  accentSkirt: string;
+  accentText: string;
+  glowColor: string;
+}
+
 export interface ThemePreset {
   id: string;
   name: string;
+  universe: ThemeUniverse;
   isDark: boolean;
   tokens: ThemeTokens;
+  keyboard: KeyboardPalette;
 }
 
 export interface UserSettings {

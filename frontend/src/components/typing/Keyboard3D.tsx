@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Monitor, Sparkles } from 'lucide-react';
-import { MARVEL_KEYBOARD_THEMES } from '../../data/marvelKeyboards';
+import { THEME_PRESETS, getThemePreset } from '../../data/themes';
+import { ThemeUniverse } from '../../types';
 
 export type OsKeyboardLayout = 'mac' | 'windows';
 
@@ -163,9 +164,9 @@ interface Keyboard3DProps {
   lastKeyFeedback?: { code: string; isError: boolean; seq: number } | null;
   capsLock: boolean;
   osLayout: OsKeyboardLayout;
-  marvelThemeId: string;
+  themeId: string;
   onOsLayoutChange: (os: OsKeyboardLayout) => void;
-  onMarvelThemeChange: (id: string) => void;
+  onThemeChange: (id: string) => void;
 }
 
 export function Keyboard3D({
@@ -173,15 +174,25 @@ export function Keyboard3D({
   lastKeyFeedback,
   capsLock,
   osLayout,
-  marvelThemeId,
+  themeId,
   onOsLayoutChange,
-  onMarvelThemeChange,
+  onThemeChange,
 }: Keyboard3DProps) {
   const [pressedCodes, setPressedCodes] = useState<Set<string>>(new Set());
   const [errorCode, setErrorCode] = useState<string | null>(null);
+  const activePreset = getThemePreset(themeId);
+  const [universeFilter, setUniverseFilter] = useState<ThemeUniverse>(
+    activePreset.universe === 'studio' ? 'marvel' : activePreset.universe
+  );
 
-  const marvelTheme =
-    MARVEL_KEYBOARD_THEMES.find((t) => t.id === marvelThemeId) ?? MARVEL_KEYBOARD_THEMES[0];
+  useEffect(() => {
+    if (activePreset.universe !== 'studio') {
+      setUniverseFilter(activePreset.universe);
+    }
+  }, [activePreset.universe]);
+
+  const kbPalette = activePreset.keyboard;
+  const visibleThemes = THEME_PRESETS.filter((t) => t.universe === universeFilter);
 
   useEffect(() => {
     if (lastKeyFeedback?.isError) {
@@ -237,33 +248,47 @@ export function Keyboard3D({
       <div
         className="relative w-full rounded-2xl p-2.5 sm:p-4 transition-colors duration-200"
         style={{
-          backgroundColor: marvelTheme.chassisBg,
-          border: `2px solid color-mix(in srgb, ${marvelTheme.chassisBorder} 55%, transparent)`,
-          boxShadow: `0 28px 55px rgba(0,0,0,0.55), 0 0 32px color-mix(in srgb, ${marvelTheme.glowColor} 14%, transparent), inset 0 1px 0 rgba(255,255,255,0.14)`,
+          backgroundColor: kbPalette.chassisBg,
+          border: `2px solid color-mix(in srgb, ${kbPalette.chassisBorder} 55%, transparent)`,
+          boxShadow: `0 28px 55px rgba(0,0,0,0.55), 0 0 32px color-mix(in srgb, ${kbPalette.glowColor} 14%, transparent), inset 0 1px 0 rgba(255,255,255,0.14)`,
           transform: 'rotateX(10deg)',
           transformStyle: 'preserve-3d',
         }}
       >
-        {/* Top Bezel Controls: Marvel Theme Pills + Mac/Win Switch */}
+        {/* Top Bezel Controls: Universe Tabs (Marvel / DC / Studio) + Character Pills + Mac/Win Switch */}
         <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5 px-1">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="inline-flex items-center gap-1 text-[10px] uppercase tracking-wider font-semibold mr-1 opacity-80">
-              <Sparkles className="w-3 h-3" style={{ color: marvelTheme.glowColor }} />
-              Marvel Deck:
-            </span>
-            {MARVEL_KEYBOARD_THEMES.map((t) => {
-              const active = t.id === marvelTheme.id;
+            <div className="inline-flex items-center bg-black/40 p-0.5 rounded-lg border border-white/10 mr-1">
+              {(['marvel', 'dc', 'studio'] as const).map((u) => (
+                <button
+                  key={u}
+                  type="button"
+                  onClick={() => setUniverseFilter(u)}
+                  className="px-2 py-0.5 rounded-md text-[10px] uppercase font-bold tracking-wider transition-colors cursor-pointer"
+                  style={{
+                    backgroundColor: universeFilter === u ? kbPalette.accentBg : 'transparent',
+                    color: universeFilter === u ? kbPalette.accentText : '#94a3b8',
+                  }}
+                >
+                  {u}
+                </button>
+              ))}
+            </div>
+
+            <Sparkles className="w-3 h-3 hidden sm:inline" style={{ color: kbPalette.glowColor }} />
+            {visibleThemes.map((t) => {
+              const active = t.id === activePreset.id;
               return (
                 <button
                   key={t.id}
                   type="button"
-                  onClick={() => onMarvelThemeChange(t.id)}
+                  onClick={() => onThemeChange(t.id)}
                   className="px-2 py-0.5 rounded-md text-[10px] font-semibold transition-all cursor-pointer"
                   style={{
-                    backgroundColor: active ? t.accentBg : 'rgba(255,255,255,0.06)',
-                    color: active ? t.accentText : '#cbd5e1',
+                    backgroundColor: active ? t.keyboard.accentBg : 'rgba(255,255,255,0.06)',
+                    color: active ? t.keyboard.accentText : '#cbd5e1',
                     border: active
-                      ? `1px solid ${t.glowColor}`
+                      ? `1px solid ${t.keyboard.glowColor}`
                       : '1px solid rgba(255,255,255,0.08)',
                   }}
                 >
@@ -282,8 +307,8 @@ export function Keyboard3D({
                 onClick={() => onOsLayoutChange(os)}
                 className="px-2 py-0.5 rounded-md uppercase font-semibold transition-colors cursor-pointer"
                 style={{
-                  backgroundColor: osLayout === os ? marvelTheme.accentBg : 'transparent',
-                  color: osLayout === os ? marvelTheme.accentText : '#94a3b8',
+                  backgroundColor: osLayout === os ? kbPalette.accentBg : 'transparent',
+                  color: osLayout === os ? kbPalette.accentText : '#94a3b8',
                 }}
               >
                 {os}
@@ -305,22 +330,22 @@ export function Keyboard3D({
                 const role = keyDef.role ?? 'alpha';
                 const baseBg =
                   role === 'accent'
-                    ? marvelTheme.accentBg
+                    ? kbPalette.accentBg
                     : role === 'mod'
-                      ? marvelTheme.modBg
-                      : marvelTheme.alphaBg;
+                      ? kbPalette.modBg
+                      : kbPalette.alphaBg;
                 const skirtColor =
                   role === 'accent'
-                    ? marvelTheme.accentSkirt
+                    ? kbPalette.accentSkirt
                     : role === 'mod'
-                      ? marvelTheme.modSkirt
-                      : marvelTheme.alphaSkirt;
+                      ? kbPalette.modSkirt
+                      : kbPalette.alphaSkirt;
                 const baseText =
                   role === 'accent'
-                    ? marvelTheme.accentText
+                    ? kbPalette.accentText
                     : role === 'mod'
-                      ? marvelTheme.modText
-                      : marvelTheme.alphaText;
+                      ? kbPalette.modText
+                      : kbPalette.alphaText;
 
                 return (
                   <div
@@ -339,13 +364,13 @@ export function Keyboard3D({
                       color: isError ? '#ffffff' : baseText,
                       boxShadow: isPressed
                         ? `0 2px 0 0 ${skirtColor}, 0 0 18px ${
-                            isError ? '#ff2e55' : marvelTheme.glowColor
+                            isError ? '#ff2e55' : kbPalette.glowColor
                           }, inset 0 2px 4px rgba(255,255,255,0.35)`
                         : isTarget
-                          ? `0 8px 0 0 ${skirtColor}, 0 10px 16px rgba(0,0,0,0.45), 0 0 14px ${marvelTheme.glowColor}, inset 0 2px 0 rgba(255,255,255,0.3)`
+                          ? `0 8px 0 0 ${skirtColor}, 0 10px 16px rgba(0,0,0,0.45), 0 0 14px ${kbPalette.glowColor}, inset 0 2px 0 rgba(255,255,255,0.3)`
                           : `0 8px 0 0 ${skirtColor}, 0 10px 14px rgba(0,0,0,0.42), inset 0 2px 0 rgba(255,255,255,0.22)`,
                       border: isTarget
-                        ? `2px solid ${marvelTheme.glowColor}`
+                        ? `2px solid ${kbPalette.glowColor}`
                         : '1px solid rgba(255,255,255,0.14)',
                     }}
                   >
@@ -367,10 +392,10 @@ export function Keyboard3D({
                       {keyDef.label}
                     </span>
 
-                    {/* Spacebar Marvel Edition branding */}
+                    {/* Spacebar Character Edition branding */}
                     {keyDef.code === 'Space' && (
                       <span className="relative text-[9px] uppercase tracking-[0.25em] opacity-75 font-bold">
-                        {marvelTheme.subtitle}
+                        {kbPalette.subtitle}
                       </span>
                     )}
 
@@ -379,8 +404,8 @@ export function Keyboard3D({
                       <span
                         className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full"
                         style={{
-                          backgroundColor: capsLock ? marvelTheme.glowColor : 'rgba(0,0,0,0.35)',
-                          boxShadow: capsLock ? `0 0 8px ${marvelTheme.glowColor}` : 'none',
+                          backgroundColor: capsLock ? kbPalette.glowColor : 'rgba(0,0,0,0.35)',
+                          boxShadow: capsLock ? `0 0 8px ${kbPalette.glowColor}` : 'none',
                         }}
                       />
                     )}

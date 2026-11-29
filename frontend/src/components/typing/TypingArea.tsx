@@ -23,9 +23,9 @@ interface TypingAreaProps {
   blindMode: boolean;
   showKeyboard: boolean;
   osLayout: OsKeyboardLayout;
-  marvelThemeId: string;
+  themeId: string;
   onOsLayoutChange: (os: OsKeyboardLayout) => void;
-  onMarvelThemeChange: (id: string) => void;
+  onThemeChange: (id: string) => void;
   onKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) => void;
   onRestart: () => void;
   onFinishZen: () => void;
@@ -49,9 +49,9 @@ export function TypingArea({
   blindMode,
   showKeyboard,
   osLayout,
-  marvelThemeId,
+  themeId,
   onOsLayoutChange,
-  onMarvelThemeChange,
+  onThemeChange,
   onKeyDown,
   onRestart,
   onFinishZen,
@@ -216,7 +216,7 @@ export function TypingArea({
 
           <div
             ref={containerRef}
-            className="relative transition-transform duration-150 ease-out"
+            className="relative font-typing transition-transform duration-150 ease-out"
             style={{
               transform: `translate3d(0, -${scrollOffset}px, 0)`,
               fontSize: `${fontSize}px`,
@@ -271,9 +271,9 @@ export function TypingArea({
           lastKeyFeedback={lastKeyFeedback}
           capsLock={capsLock}
           osLayout={osLayout}
-          marvelThemeId={marvelThemeId}
+          themeId={themeId}
           onOsLayoutChange={onOsLayoutChange}
-          onMarvelThemeChange={onMarvelThemeChange}
+          onThemeChange={onThemeChange}
         />
       )}
     </div>

@@ -28,39 +28,50 @@ export function CommandPalette({
           No matching command found.
         </Command.Empty>
 
-        <Command.Group heading="Themes">
-          {THEME_PRESETS.map((theme) => (
-            <Command.Item
-              key={theme.id}
-              onSelect={() => {
-                onUpdateSettings({ theme: theme.id });
-                onOpenChange(false);
-              }}
-            >
-              <span className="inline-flex items-center gap-2">
-                <Palette className="w-3.5 h-3.5" />
-                {theme.name}
-                {settings.theme === theme.id && (
-                  <span className="text-[11px] text-[var(--main-color)]">(active)</span>
-                )}
-              </span>
-              <span className="flex items-center gap-1">
-                <span
-                  className="w-3 h-3 rounded-full"
-                  style={{ backgroundColor: theme.tokens.bg }}
-                />
-                <span
-                  className="w-3 h-3 rounded-full"
-                  style={{ backgroundColor: theme.tokens.main }}
-                />
-                <span
-                  className="w-3 h-3 rounded-full"
-                  style={{ backgroundColor: theme.tokens.text }}
-                />
-              </span>
-            </Command.Item>
-          ))}
-        </Command.Group>
+        {(['marvel', 'dc', 'studio'] as const).map((universe) => (
+          <Command.Group
+            key={universe}
+            heading={
+              universe === 'marvel'
+                ? 'Marvel Universe'
+                : universe === 'dc'
+                  ? 'DC Universe'
+                  : 'Studio Themes'
+            }
+          >
+            {THEME_PRESETS.filter((t) => t.universe === universe).map((theme) => (
+              <Command.Item
+                key={theme.id}
+                onSelect={() => {
+                  onUpdateSettings({ theme: theme.id });
+                  onOpenChange(false);
+                }}
+              >
+                <span className="inline-flex items-center gap-2">
+                  <Palette className="w-3.5 h-3.5" />
+                  {theme.name}
+                  {settings.theme === theme.id && (
+                    <span className="text-[11px] text-[var(--main-color)]">(active)</span>
+                  )}
+                </span>
+                <span className="flex items-center gap-1">
+                  <span
+                    className="w-3 h-3 rounded-full"
+                    style={{ backgroundColor: theme.tokens.bg }}
+                  />
+                  <span
+                    className="w-3 h-3 rounded-full"
+                    style={{ backgroundColor: theme.tokens.main }}
+                  />
+                  <span
+                    className="w-3 h-3 rounded-full"
+                    style={{ backgroundColor: theme.keyboard.accentBg }}
+                  />
+                </span>
+              </Command.Item>
+            ))}
+          </Command.Group>
+        ))}
 
         <Command.Group heading="Fonts">
           {FONTS.map((font) => (
