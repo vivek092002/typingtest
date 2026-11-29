@@ -1,0 +1,32 @@
+[
+  {
+    "id": "q1",
+    "length": "short",
+    "text": "Simplicity is prerequisite for reliability.",
+    "source": "Edsger W. Dijkstra"
+  },
+  {
+    "id": "q2",
+    "length": "short",
+    "text": "Programs must be written for people to read, and only incidentally for machines to execute.",
+    "source": "Harold Abelson"
+  },
+  {
+    "id": "q3",
+    "length": "medium",
+    "text": "The best way to predict the future is to invent it. Clean code always looks like it was written by someone who cares.",
+    "source": "Alan Kay & Robert C. Martin"
+  },
+  {
+    "id": "q4",
+    "length": "medium",
+    "text": "Any fool can write code that a computer can understand. Good programmers write code that humans can understand.",
+    "source": "Martin Fowler"
+  },
+  {
+    "id": "q5",
+    "length": "long",
+    "text": "First, solve the problem. Then, write the code. Premature optimization is the root of all evil, yet we should not pass up our opportunities in that critical three percent. Clarity and simplicity remain the highest virtues in software craft.",
+    "source": "John Johnson & Donald Knuth"
+  }
+]

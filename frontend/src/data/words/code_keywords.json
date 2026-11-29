@@ -1,0 +1,24 @@
+{
+  "code_ts": [
+    "const", "let", "interface", "type", "export", "import", "async", "await",
+    "return", "function", "extends", "implements", "readonly", "Record<string,",
+    "Promise<void>", "useState", "useEffect", "useCallback", "useMemo", "=>",
+    "Array.isArray", "Object.keys", "JSON.stringify", "null", "undefined",
+    "try", "catch", "finally", "throw", "new", "Map", "Set", "filter", "map",
+    "reduce", "switch", "case", "default", "typeof", "keyof", "as", "unknown"
+  ],
+  "code_java": [
+    "public", "private", "class", "interface", "record", "extends", "implements",
+    "static", "final", "void", "return", "Optional", "List", "Map", "UUID",
+    "Stream", "collect", "Collectors", "Override", "Service", "RestController",
+    "Transactional", "Autowired", "throw", "new", "try", "catch", "finally",
+    "String", "BigDecimal", "Instant", "var", "switch", "case", "default", "null"
+  ],
+  "code_python": [
+    "def", "class", "return", "import", "from", "async", "await", "yield",
+    "lambda", "with", "as", "try", "except", "finally", "raise", "None",
+    "True", "False", "self", "list", "dict", "set", "tuple", "enumerate",
+    "zip", "range", "len", "isinstance", "dataclass", "typing", "Optional",
+    "elif", "else", "for", "while", "break", "continue", "pass", "match"
+  ]
+}
