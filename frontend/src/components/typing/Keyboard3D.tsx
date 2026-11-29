@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Monitor, Sparkles } from 'lucide-react';
+import { Maximize2, Monitor, Sparkles } from 'lucide-react';
 import { THEME_PRESETS, getThemePreset } from '../../data/themes';
 import { ThemeUniverse } from '../../types';
 
@@ -178,8 +178,10 @@ interface Keyboard3DProps {
   capsLock: boolean;
   osLayout: OsKeyboardLayout;
   themeId: string;
+  keyboardWidth: number;
   onOsLayoutChange: (os: OsKeyboardLayout) => void;
   onThemeChange: (id: string) => void;
+  onKeyboardWidthChange: (width: number) => void;
   onVirtualKeyPress?: (key: string, code: string) => void;
 }
 
@@ -189,8 +191,10 @@ export function Keyboard3D({
   capsLock,
   osLayout,
   themeId,
+  keyboardWidth,
   onOsLayoutChange,
   onThemeChange,
+  onKeyboardWidthChange,
   onVirtualKeyPress,
 }: Keyboard3DProps) {
   const [pressedCodes, setPressedCodes] = useState<Set<string>>(new Set());
@@ -273,9 +277,13 @@ export function Keyboard3D({
 
   const rows = getKeyboardRows(osLayout);
   const targetCodes = getTargetCodes(nextExpectedChar);
+  const keyHeightPx = Math.round(44 + ((keyboardWidth - 640) / (1150 - 640)) * 16);
 
   return (
-    <div className="w-full max-w-[780px] mx-auto select-none" style={{ perspective: '1200px' }}>
+    <div
+      className="w-full mx-auto select-none transition-[max-width] duration-75"
+      style={{ maxWidth: `${keyboardWidth}px`, perspective: '1200px' }}
+    >
       {/* Solid-Color Tilted 3D Mechanical Keyboard Chassis */}
       <div
         className="relative w-full rounded-2xl p-2.5 sm:p-4 transition-colors duration-200"
@@ -330,22 +338,44 @@ export function Keyboard3D({
             })}
           </div>
 
-          <div className="flex items-center gap-1 bg-black/40 p-0.5 rounded-lg border border-white/10 text-[10px]">
-            <Monitor className="w-3 h-3 ml-1.5 opacity-75" />
-            {(['mac', 'windows'] as const).map((os) => (
-              <button
-                key={os}
-                type="button"
-                onClick={() => onOsLayoutChange(os)}
-                className="px-2 py-0.5 rounded-md uppercase font-semibold transition-colors cursor-pointer"
-                style={{
-                  backgroundColor: osLayout === os ? kbPalette.accentBg : 'transparent',
-                  color: osLayout === os ? kbPalette.accentText : '#94a3b8',
-                }}
-              >
-                {os}
-              </button>
-            ))}
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Real-time Keyboard Size Slider */}
+            <div className="flex items-center gap-1.5 bg-black/40 px-2 py-0.5 rounded-lg border border-white/10 text-[10px]">
+              <Maximize2 className="w-3 h-3 opacity-75" />
+              <input
+                type="range"
+                min={640}
+                max={1150}
+                step={10}
+                value={keyboardWidth}
+                aria-label="Keyboard size"
+                onChange={(e) => onKeyboardWidthChange(Number(e.target.value))}
+                className="w-20 sm:w-24 cursor-pointer"
+                style={{ accentColor: kbPalette.accentBg }}
+              />
+              <span className="tabular-nums font-semibold min-w-[38px] text-right text-slate-200">
+                {keyboardWidth}px
+              </span>
+            </div>
+
+            {/* Mac / Windows Switch */}
+            <div className="flex items-center gap-1 bg-black/40 p-0.5 rounded-lg border border-white/10 text-[10px]">
+              <Monitor className="w-3 h-3 ml-1.5 opacity-75" />
+              {(['mac', 'windows'] as const).map((os) => (
+                <button
+                  key={os}
+                  type="button"
+                  onClick={() => onOsLayoutChange(os)}
+                  className="px-2 py-0.5 rounded-md uppercase font-semibold transition-colors cursor-pointer"
+                  style={{
+                    backgroundColor: osLayout === os ? kbPalette.accentBg : 'transparent',
+                    color: osLayout === os ? kbPalette.accentText : '#94a3b8',
+                  }}
+                >
+                  {os}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
@@ -388,7 +418,7 @@ export function Keyboard3D({
                       e.preventDefault();
                       handleMouseKeyClick(keyDef);
                     }}
-                    className={`relative h-10 sm:h-12 md:h-[52px] rounded-lg transition-all duration-75 flex flex-col justify-center px-1.5 sm:px-2.5 min-w-0 cursor-pointer ${
+                    className={`relative rounded-lg transition-all duration-75 flex flex-col justify-center px-1.5 sm:px-2.5 min-w-0 cursor-pointer ${
                       keyDef.align === 'left'
                         ? 'items-start'
                         : keyDef.align === 'right'
@@ -396,6 +426,7 @@ export function Keyboard3D({
                           : 'items-center'
                     }`}
                     style={{
+                      height: `${keyHeightPx}px`,
                       flex: `${keyDef.u} 1 0%`,
                       transform: isPressed ? 'translateY(6px)' : 'translateY(0px)',
                       backgroundColor: isError ? '#ff2e55' : baseBg,

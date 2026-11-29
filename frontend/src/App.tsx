@@ -68,14 +68,20 @@ function loadInitialSettings(): UserSettings {
   }
 }
 
-function loadKeyboardOs(): OsKeyboardLayout {
+function loadKeyboardPrefs(): { osLayout: OsKeyboardLayout; keyboardWidth: number } {
   try {
     const raw = localStorage.getItem(KEYBOARD_PREFS_KEY);
-    if (!raw) return 'mac';
+    if (!raw) return { osLayout: 'mac', keyboardWidth: 780 };
     const parsed = JSON.parse(raw);
-    return parsed.osLayout === 'windows' ? 'windows' : 'mac';
+    return {
+      osLayout: parsed.osLayout === 'windows' ? 'windows' : 'mac',
+      keyboardWidth:
+        typeof parsed.keyboardWidth === 'number'
+          ? Math.min(1150, Math.max(640, parsed.keyboardWidth))
+          : 780,
+    };
   } catch {
-    return 'mac';
+    return { osLayout: 'mac', keyboardWidth: 780 };
   }
 }
 
@@ -86,7 +92,7 @@ const QUOTE_OPTIONS = ['short', 'medium', 'long'];
 export function App() {
   const [view, setView] = useState<'type' | 'leaderboard' | 'profile'>('type');
   const [settings, setSettings] = useState<UserSettings>(loadInitialSettings);
-  const [osLayout, setOsLayout] = useState<OsKeyboardLayout>(loadKeyboardOs);
+  const [kbPrefs, setKbPrefs] = useState(loadKeyboardPrefs);
   const [user, setUser] = useState<UserProfile | null>(null);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -105,8 +111,8 @@ export function App() {
   }, [settings]);
 
   useEffect(() => {
-    localStorage.setItem(KEYBOARD_PREFS_KEY, JSON.stringify({ osLayout }));
-  }, [osLayout]);
+    localStorage.setItem(KEYBOARD_PREFS_KEY, JSON.stringify(kbPrefs));
+  }, [kbPrefs]);
 
   useEffect(() => {
     const token = getStoredToken();
@@ -557,10 +563,14 @@ export function App() {
                   smoothCaret={settings.smoothCaret}
                   blindMode={settings.blindMode}
                   showKeyboard={showKeyboard}
-                  osLayout={osLayout}
+                  osLayout={kbPrefs.osLayout}
                   themeId={settings.theme}
-                  onOsLayoutChange={setOsLayout}
+                  keyboardWidth={kbPrefs.keyboardWidth}
+                  onOsLayoutChange={(osLayout) => setKbPrefs((p) => ({ ...p, osLayout }))}
                   onThemeChange={(theme) => updateSettings({ theme })}
+                  onKeyboardWidthChange={(keyboardWidth) =>
+                    setKbPrefs((p) => ({ ...p, keyboardWidth }))
+                  }
                   onVirtualKeyPress={engine.processVirtualKey}
                   onKeyDown={engine.handleKeyDown}
                   onRestart={engine.restartTest}

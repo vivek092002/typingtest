@@ -24,8 +24,10 @@ interface TypingAreaProps {
   showKeyboard: boolean;
   osLayout: OsKeyboardLayout;
   themeId: string;
+  keyboardWidth: number;
   onOsLayoutChange: (os: OsKeyboardLayout) => void;
   onThemeChange: (id: string) => void;
+  onKeyboardWidthChange: (width: number) => void;
   onVirtualKeyPress: (key: string, code: string) => void;
   onKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) => void;
   onRestart: () => void;
@@ -51,8 +53,10 @@ export function TypingArea({
   showKeyboard,
   osLayout,
   themeId,
+  keyboardWidth,
   onOsLayoutChange,
   onThemeChange,
+  onKeyboardWidthChange,
   onVirtualKeyPress,
   onKeyDown,
   onRestart,
@@ -274,8 +278,10 @@ export function TypingArea({
           capsLock={capsLock}
           osLayout={osLayout}
           themeId={themeId}
+          keyboardWidth={keyboardWidth}
           onOsLayoutChange={onOsLayoutChange}
           onThemeChange={onThemeChange}
+          onKeyboardWidthChange={onKeyboardWidthChange}
           onVirtualKeyPress={onVirtualKeyPress}
         />
       )}
