@@ -380,7 +380,7 @@ export function Keyboard3D({
         </div>
 
         {/* Recessed Switch Plate */}
-        <div className="w-full rounded-xl p-2 sm:p-2.5 bg-black/50 border border-black/60 flex flex-col gap-2 sm:gap-2.5">
+        <div className="w-full rounded-xl px-2 sm:px-3 pt-3.5 pb-4 bg-black/55 border border-black/70 flex flex-col gap-3 sm:gap-3.5">
           {rows.map((row, rIdx) => (
             <div key={rIdx} className="w-full flex items-stretch gap-1 sm:gap-1.5">
               {row.map((keyDef) => {
@@ -428,15 +428,15 @@ export function Keyboard3D({
                     style={{
                       height: `${keyHeightPx}px`,
                       flex: `${keyDef.u} 1 0%`,
-                      transform: isPressed ? 'translateY(6px)' : 'translateY(0px)',
+                      transform: isPressed ? 'translateY(7px)' : 'translateY(-3px)',
                       backgroundColor: isError ? '#ff2e55' : baseBg,
                       color: isError ? '#ffffff' : baseText,
                       boxShadow: isPressed
-                        ? `0 2px 0 0 ${skirtColor}`
-                        : `0 8px 0 0 ${skirtColor}, 0 10px 12px rgba(0,0,0,0.4)`,
+                        ? `0 2px 0 0 ${skirtColor}, 0 3px 4px rgba(0,0,0,0.45)`
+                        : `0 11px 0 0 ${skirtColor}, 0 14px 16px rgba(0,0,0,0.5), inset 0 2px 0 rgba(255,255,255,0.28)`,
                       border: isTarget
                         ? `2px solid ${kbPalette.chassisBorder}`
-                        : '1px solid rgba(255,255,255,0.14)',
+                        : '1px solid rgba(255,255,255,0.16)',
                     }}
                   >
                     {keyDef.subLabel && (
