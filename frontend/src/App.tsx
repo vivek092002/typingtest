@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
   Clock,
+  Flame,
   Gauge,
   Hash,
   Keyboard,
@@ -13,6 +14,7 @@ import {
   Trophy,
   Type,
   User,
+  Volume2,
 } from 'lucide-react';
 import { Toaster, toast } from 'sonner';
 import {
@@ -224,7 +226,7 @@ export function App() {
       : engine.elapsedSeconds;
 
   return (
-    <div className="min-h-screen w-full flex flex-col justify-between px-4 sm:px-6 lg:px-8 py-4 sm:py-5 max-w-[1440px] mx-auto">
+    <div className="min-h-screen w-full flex flex-col justify-between px-3 sm:px-6 lg:px-8 py-4">
       <Toaster position="bottom-right" theme="dark" />
 
       {/* Top Studio Header */}
@@ -329,8 +331,8 @@ export function App() {
             {/* Left Bento Telemetry & Controls Sidebar (Responsive top strip on mobile/tablet) */}
             <aside className="w-full flex flex-col gap-3">
               {/* Live Telemetry Cards */}
-              <div className="grid grid-cols-3 lg:grid-cols-1 gap-2.5 tabular-nums">
-                <div className="p-3.5 rounded-xl bg-[var(--sub-alt-color)] border border-[var(--sub-color)]/20 flex flex-col justify-between">
+              <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-2.5 tabular-nums">
+                <div className="p-3.5 rounded-xl bg-[var(--sub-alt-color)] border border-[var(--sub-color)]/25 flex flex-col justify-between">
                   <span className="text-[11px] uppercase tracking-wider text-[var(--sub-color)] flex items-center gap-1.5">
                     <Timer className="w-3.5 h-3.5 text-[var(--main-color)]" />
                     {mode === 'time' ? 'remaining' : mode === 'words' || mode === 'quote' ? 'words' : 'elapsed'}
@@ -344,7 +346,7 @@ export function App() {
                   </span>
                 </div>
 
-                <div className="p-3.5 rounded-xl bg-[var(--sub-alt-color)] border border-[var(--sub-color)]/20 flex flex-col justify-between">
+                <div className="p-3.5 rounded-xl bg-[var(--sub-alt-color)] border border-[var(--sub-color)]/25 flex flex-col justify-between">
                   <span className="text-[11px] uppercase tracking-wider text-[var(--sub-color)] flex items-center gap-1.5">
                     <Gauge className="w-3.5 h-3.5 text-[var(--main-color)]" /> speed
                   </span>
@@ -354,12 +356,21 @@ export function App() {
                   </span>
                 </div>
 
-                <div className="p-3.5 rounded-xl bg-[var(--sub-alt-color)] border border-[var(--sub-color)]/20 flex flex-col justify-between">
+                <div className="p-3.5 rounded-xl bg-[var(--sub-alt-color)] border border-[var(--sub-color)]/25 flex flex-col justify-between">
                   <span className="text-[11px] uppercase tracking-wider text-[var(--sub-color)] flex items-center gap-1.5">
                     <Target className="w-3.5 h-3.5 text-[var(--main-color)]" /> accuracy
                   </span>
                   <span className="text-2xl sm:text-3xl font-bold text-[var(--text-color)] mt-1">
                     {engine.liveAccuracy}%
+                  </span>
+                </div>
+
+                <div className="p-3.5 rounded-xl bg-[var(--sub-alt-color)] border border-[var(--sub-color)]/25 flex flex-col justify-between">
+                  <span className="text-[11px] uppercase tracking-wider text-[var(--sub-color)] flex items-center gap-1.5">
+                    <Flame className="w-3.5 h-3.5 text-[var(--main-color)]" /> streak
+                  </span>
+                  <span className="text-2xl sm:text-3xl font-bold text-[var(--main-color)] mt-1">
+                    {engine.streak}x
                   </span>
                 </div>
               </div>
@@ -492,6 +503,29 @@ export function App() {
                     ))}
                   </div>
                 </div>
+
+                {/* Interactive Sound Profile Switcher */}
+                <div className="flex items-center justify-between gap-1.5 pt-2 border-t border-[var(--sub-color)]/15">
+                  <span className="inline-flex items-center gap-1 text-[11px] text-[var(--sub-color)]">
+                    <Volume2 className="w-3.5 h-3.5 text-[var(--main-color)]" />
+                  </span>
+                  <div className="flex flex-1 gap-1 bg-[var(--bg-color)] p-0.5 rounded-md">
+                    {(['off', 'mechanical', 'thock', 'soft'] as const).map((sp) => (
+                      <button
+                        key={sp}
+                        type="button"
+                        onClick={() => updateSettings({ soundProfile: sp })}
+                        className={`flex-1 py-0.5 rounded text-[10px] font-semibold capitalize cursor-pointer ${
+                          settings.soundProfile === sp
+                            ? 'bg-[var(--main-color)] text-[var(--bg-color)]'
+                            : 'text-[var(--sub-color)] hover:text-[var(--text-color)]'
+                        }`}
+                      >
+                        {sp === 'mechanical' ? 'mech' : sp}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
             </aside>
 
@@ -527,6 +561,7 @@ export function App() {
                   themeId={settings.theme}
                   onOsLayoutChange={setOsLayout}
                   onThemeChange={(theme) => updateSettings({ theme })}
+                  onVirtualKeyPress={engine.processVirtualKey}
                   onKeyDown={engine.handleKeyDown}
                   onRestart={engine.restartTest}
                   onFinishZen={engine.finishZen}

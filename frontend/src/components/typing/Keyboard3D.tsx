@@ -9,106 +9,119 @@ interface KeyDef {
   code: string;
   label: string;
   subLabel?: string;
-  /** Keycap width in standard 1u mechanical units */
+  keyValue?: string;
   u: number;
   align?: 'left' | 'right' | 'center';
   role?: 'alpha' | 'mod' | 'accent';
 }
 
 function getKeyboardRows(osLayout: OsKeyboardLayout): KeyDef[][] {
-  const bottomModifiersLeft: KeyDef[] =
-    osLayout === 'mac'
-      ? [
-          { code: 'ControlLeft', label: 'ctrl', u: 1.25, role: 'mod' },
-          { code: 'AltLeft', label: 'opt', u: 1.25, role: 'mod' },
-          { code: 'MetaLeft', label: 'cmd', u: 1.25, role: 'mod' },
-        ]
-      : [
-          { code: 'ControlLeft', label: 'ctrl', u: 1.25, role: 'mod' },
-          { code: 'MetaLeft', label: 'win', u: 1.25, role: 'mod' },
-          { code: 'AltLeft', label: 'alt', u: 1.25, role: 'mod' },
-        ];
+  const isMac = osLayout === 'mac';
 
-  const bottomModifiersRight: KeyDef[] =
-    osLayout === 'mac'
-      ? [
-          { code: 'MetaRight', label: 'cmd', u: 1.25, role: 'mod' },
-          { code: 'AltRight', label: 'opt', u: 1.25, role: 'mod' },
-          { code: 'ContextMenu', label: 'fn', u: 1.25, role: 'mod' },
-          { code: 'ControlRight', label: 'ctrl', u: 1.25, role: 'mod' },
-        ]
-      : [
-          { code: 'AltRight', label: 'alt', u: 1.25, role: 'mod' },
-          { code: 'MetaRight', label: 'fn', u: 1.25, role: 'mod' },
-          { code: 'ContextMenu', label: 'menu', u: 1.25, role: 'mod' },
-          { code: 'ControlRight', label: 'ctrl', u: 1.25, role: 'mod' },
-        ];
+  const bottomModifiersLeft: KeyDef[] = isMac
+    ? [
+        { code: 'Fn', label: 'fn', u: 1, role: 'mod' },
+        { code: 'ControlLeft', label: 'control', subLabel: '⌃', u: 1, role: 'mod' },
+        { code: 'AltLeft', label: 'option', subLabel: '⌥', u: 1, role: 'mod' },
+        { code: 'MetaLeft', label: 'command', subLabel: '⌘', u: 1.35, role: 'mod' },
+      ]
+    : [
+        { code: 'ControlLeft', label: 'ctrl', u: 1.25, role: 'mod' },
+        { code: 'MetaLeft', label: 'win', subLabel: '⊞', u: 1.25, role: 'mod' },
+        { code: 'AltLeft', label: 'alt', u: 1.25, role: 'mod' },
+      ];
+
+  const bottomModifiersRight: KeyDef[] = isMac
+    ? [
+        { code: 'MetaRight', label: 'command', subLabel: '⌘', u: 1.35, role: 'mod' },
+        { code: 'AltRight', label: 'option', subLabel: '⌥', u: 1, role: 'mod' },
+        { code: 'ControlRight', label: 'control', subLabel: '⌃', u: 1, role: 'mod' },
+      ]
+    : [
+        { code: 'AltRight', label: 'alt', u: 1.25, role: 'mod' },
+        { code: 'MetaRight', label: 'fn', u: 1.25, role: 'mod' },
+        { code: 'ContextMenu', label: 'menu', u: 1.25, role: 'mod' },
+        { code: 'ControlRight', label: 'ctrl', u: 1.25, role: 'mod' },
+      ];
 
   return [
     [
-      { code: 'Backquote', label: '`', subLabel: '~', u: 1, role: 'accent' },
-      { code: 'Digit1', label: '1', subLabel: '!', u: 1 },
-      { code: 'Digit2', label: '2', subLabel: '@', u: 1 },
-      { code: 'Digit3', label: '3', subLabel: '#', u: 1 },
-      { code: 'Digit4', label: '4', subLabel: '$', u: 1 },
-      { code: 'Digit5', label: '5', subLabel: '%', u: 1 },
-      { code: 'Digit6', label: '6', subLabel: '^', u: 1 },
-      { code: 'Digit7', label: '7', subLabel: '&', u: 1 },
-      { code: 'Digit8', label: '8', subLabel: '*', u: 1 },
-      { code: 'Digit9', label: '9', subLabel: '(', u: 1 },
-      { code: 'Digit0', label: '0', subLabel: ')', u: 1 },
-      { code: 'Minus', label: '-', subLabel: '_', u: 1 },
-      { code: 'Equal', label: '=', subLabel: '+', u: 1 },
-      { code: 'Backspace', label: 'bksp', u: 2, align: 'right', role: 'mod' },
+      { code: 'Backquote', label: '`', subLabel: '~', keyValue: '`', u: 1, role: 'accent' },
+      { code: 'Digit1', label: '1', subLabel: '!', keyValue: '1', u: 1 },
+      { code: 'Digit2', label: '2', subLabel: '@', keyValue: '2', u: 1 },
+      { code: 'Digit3', label: '3', subLabel: '#', keyValue: '3', u: 1 },
+      { code: 'Digit4', label: '4', subLabel: '$', keyValue: '4', u: 1 },
+      { code: 'Digit5', label: '5', subLabel: '%', keyValue: '5', u: 1 },
+      { code: 'Digit6', label: '6', subLabel: '^', keyValue: '6', u: 1 },
+      { code: 'Digit7', label: '7', subLabel: '&', keyValue: '7', u: 1 },
+      { code: 'Digit8', label: '8', subLabel: '*', keyValue: '8', u: 1 },
+      { code: 'Digit9', label: '9', subLabel: '(', keyValue: '9', u: 1 },
+      { code: 'Digit0', label: '0', subLabel: ')', keyValue: '0', u: 1 },
+      { code: 'Minus', label: '-', subLabel: '_', keyValue: '-', u: 1 },
+      { code: 'Equal', label: '=', subLabel: '+', keyValue: '=', u: 1 },
+      {
+        code: 'Backspace',
+        label: isMac ? 'delete' : 'backspace',
+        keyValue: 'Backspace',
+        u: 2,
+        align: 'right',
+        role: 'mod',
+      },
     ],
     [
-      { code: 'Tab', label: 'tab', u: 1.5, align: 'left', role: 'mod' },
-      { code: 'KeyQ', label: 'Q', u: 1 },
-      { code: 'KeyW', label: 'W', u: 1 },
-      { code: 'KeyE', label: 'E', u: 1 },
-      { code: 'KeyR', label: 'R', u: 1 },
-      { code: 'KeyT', label: 'T', u: 1 },
-      { code: 'KeyY', label: 'Y', u: 1 },
-      { code: 'KeyU', label: 'U', u: 1 },
-      { code: 'KeyI', label: 'I', u: 1 },
-      { code: 'KeyO', label: 'O', u: 1 },
-      { code: 'KeyP', label: 'P', u: 1 },
-      { code: 'BracketLeft', label: '[', subLabel: '{', u: 1 },
-      { code: 'BracketRight', label: ']', subLabel: '}', u: 1 },
-      { code: 'Backslash', label: '\\', subLabel: '|', u: 1.5, role: 'mod' },
+      { code: 'Tab', label: isMac ? 'tab ⇥' : 'tab', u: 1.5, align: 'left', role: 'mod' },
+      { code: 'KeyQ', label: 'Q', keyValue: 'q', u: 1 },
+      { code: 'KeyW', label: 'W', keyValue: 'w', u: 1 },
+      { code: 'KeyE', label: 'E', keyValue: 'e', u: 1 },
+      { code: 'KeyR', label: 'R', keyValue: 'r', u: 1 },
+      { code: 'KeyT', label: 'T', keyValue: 't', u: 1 },
+      { code: 'KeyY', label: 'Y', keyValue: 'y', u: 1 },
+      { code: 'KeyU', label: 'U', keyValue: 'u', u: 1 },
+      { code: 'KeyI', label: 'I', keyValue: 'i', u: 1 },
+      { code: 'KeyO', label: 'O', keyValue: 'o', u: 1 },
+      { code: 'KeyP', label: 'P', keyValue: 'p', u: 1 },
+      { code: 'BracketLeft', label: '[', subLabel: '{', keyValue: '[', u: 1 },
+      { code: 'BracketRight', label: ']', subLabel: '}', keyValue: ']', u: 1 },
+      { code: 'Backslash', label: '\\', subLabel: '|', keyValue: '\\', u: 1.5, role: 'mod' },
     ],
     [
-      { code: 'CapsLock', label: 'caps', u: 1.75, align: 'left', role: 'mod' },
-      { code: 'KeyA', label: 'A', u: 1 },
-      { code: 'KeyS', label: 'S', u: 1 },
-      { code: 'KeyD', label: 'D', u: 1 },
-      { code: 'KeyF', label: 'F', u: 1 },
-      { code: 'KeyG', label: 'G', u: 1 },
-      { code: 'KeyH', label: 'H', u: 1 },
-      { code: 'KeyJ', label: 'J', u: 1 },
-      { code: 'KeyK', label: 'K', u: 1 },
-      { code: 'KeyL', label: 'L', u: 1 },
-      { code: 'Semicolon', label: ';', subLabel: ':', u: 1 },
-      { code: 'Quote', label: "'", subLabel: '"', u: 1 },
-      { code: 'Enter', label: 'enter', u: 2.25, align: 'right', role: 'accent' },
+      { code: 'CapsLock', label: isMac ? 'caps lock' : 'caps', u: 1.75, align: 'left', role: 'mod' },
+      { code: 'KeyA', label: 'A', keyValue: 'a', u: 1 },
+      { code: 'KeyS', label: 'S', keyValue: 's', u: 1 },
+      { code: 'KeyD', label: 'D', keyValue: 'd', u: 1 },
+      { code: 'KeyF', label: 'F', keyValue: 'f', u: 1 },
+      { code: 'KeyG', label: 'G', keyValue: 'g', u: 1 },
+      { code: 'KeyH', label: 'H', keyValue: 'h', u: 1 },
+      { code: 'KeyJ', label: 'J', keyValue: 'j', u: 1 },
+      { code: 'KeyK', label: 'K', keyValue: 'k', u: 1 },
+      { code: 'KeyL', label: 'L', keyValue: 'l', u: 1 },
+      { code: 'Semicolon', label: ';', subLabel: ':', keyValue: ';', u: 1 },
+      { code: 'Quote', label: "'", subLabel: '"', keyValue: "'", u: 1 },
+      {
+        code: 'Enter',
+        label: isMac ? 'return ↵' : 'enter ↵',
+        u: 2.25,
+        align: 'right',
+        role: 'accent',
+      },
     ],
     [
-      { code: 'ShiftLeft', label: 'shift', u: 2.25, align: 'left', role: 'mod' },
-      { code: 'KeyZ', label: 'Z', u: 1 },
-      { code: 'KeyX', label: 'X', u: 1 },
-      { code: 'KeyC', label: 'C', u: 1 },
-      { code: 'KeyV', label: 'V', u: 1 },
-      { code: 'KeyB', label: 'B', u: 1 },
-      { code: 'KeyN', label: 'N', u: 1 },
-      { code: 'KeyM', label: 'M', u: 1 },
-      { code: 'Comma', label: ',', subLabel: '<', u: 1 },
-      { code: 'Period', label: '.', subLabel: '>', u: 1 },
-      { code: 'Slash', label: '/', subLabel: '?', u: 1 },
-      { code: 'ShiftRight', label: 'shift', u: 2.75, align: 'right', role: 'mod' },
+      { code: 'ShiftLeft', label: isMac ? 'shift ⇧' : 'shift', u: 2.25, align: 'left', role: 'mod' },
+      { code: 'KeyZ', label: 'Z', keyValue: 'z', u: 1 },
+      { code: 'KeyX', label: 'X', keyValue: 'x', u: 1 },
+      { code: 'KeyC', label: 'C', keyValue: 'c', u: 1 },
+      { code: 'KeyV', label: 'V', keyValue: 'v', u: 1 },
+      { code: 'KeyB', label: 'B', keyValue: 'b', u: 1 },
+      { code: 'KeyN', label: 'N', keyValue: 'n', u: 1 },
+      { code: 'KeyM', label: 'M', keyValue: 'm', u: 1 },
+      { code: 'Comma', label: ',', subLabel: '<', keyValue: ',', u: 1 },
+      { code: 'Period', label: '.', subLabel: '>', keyValue: '.', u: 1 },
+      { code: 'Slash', label: '/', subLabel: '?', keyValue: '/', u: 1 },
+      { code: 'ShiftRight', label: isMac ? 'shift ⇧' : 'shift', u: 2.75, align: 'right', role: 'mod' },
     ],
     [
       ...bottomModifiersLeft,
-      { code: 'Space', label: '', u: 6.25, role: 'accent' },
+      { code: 'Space', label: '', keyValue: ' ', u: isMac ? 5.3 : 6.25, role: 'accent' },
       ...bottomModifiersRight,
     ],
   ];
@@ -167,6 +180,7 @@ interface Keyboard3DProps {
   themeId: string;
   onOsLayoutChange: (os: OsKeyboardLayout) => void;
   onThemeChange: (id: string) => void;
+  onVirtualKeyPress?: (key: string, code: string) => void;
 }
 
 export function Keyboard3D({
@@ -177,6 +191,7 @@ export function Keyboard3D({
   themeId,
   onOsLayoutChange,
   onThemeChange,
+  onVirtualKeyPress,
 }: Keyboard3DProps) {
   const [pressedCodes, setPressedCodes] = useState<Set<string>>(new Set());
   const [errorCode, setErrorCode] = useState<string | null>(null);
@@ -239,19 +254,36 @@ export function Keyboard3D({
     };
   }, []);
 
+  const handleMouseKeyClick = (keyDef: KeyDef) => {
+    if (!keyDef.keyValue || !onVirtualKeyPress) return;
+    setPressedCodes((prev) => {
+      const next = new Set(prev);
+      next.add(keyDef.code);
+      return next;
+    });
+    onVirtualKeyPress(keyDef.keyValue, keyDef.code);
+    window.setTimeout(() => {
+      setPressedCodes((prev) => {
+        const next = new Set(prev);
+        next.delete(keyDef.code);
+        return next;
+      });
+    }, 110);
+  };
+
   const rows = getKeyboardRows(osLayout);
   const targetCodes = getTargetCodes(nextExpectedChar);
 
   return (
-    <div className="w-full select-none" style={{ perspective: '1100px' }}>
-      {/* Full-width Tilted 3D Mechanical Keyboard Chassis */}
+    <div className="w-full select-none" style={{ perspective: '1200px' }}>
+      {/* Solid-Color Tilted 3D Mechanical Keyboard Chassis */}
       <div
         className="relative w-full rounded-2xl p-2.5 sm:p-4 transition-colors duration-200"
         style={{
           backgroundColor: kbPalette.chassisBg,
-          border: `2px solid color-mix(in srgb, ${kbPalette.chassisBorder} 55%, transparent)`,
-          boxShadow: `0 28px 55px rgba(0,0,0,0.55), 0 0 32px color-mix(in srgb, ${kbPalette.glowColor} 14%, transparent), inset 0 1px 0 rgba(255,255,255,0.14)`,
-          transform: 'rotateX(10deg)',
+          border: `2px solid ${kbPalette.chassisBorder}`,
+          boxShadow: '0 20px 36px rgba(0,0,0,0.45)',
+          transform: 'rotateX(9deg)',
           transformStyle: 'preserve-3d',
         }}
       >
@@ -275,7 +307,7 @@ export function Keyboard3D({
               ))}
             </div>
 
-            <Sparkles className="w-3 h-3 hidden sm:inline" style={{ color: kbPalette.glowColor }} />
+            <Sparkles className="w-3 h-3 hidden sm:inline" style={{ color: kbPalette.accentBg }} />
             {visibleThemes.map((t) => {
               const active = t.id === activePreset.id;
               return (
@@ -283,13 +315,13 @@ export function Keyboard3D({
                   key={t.id}
                   type="button"
                   onClick={() => onThemeChange(t.id)}
-                  className="px-2 py-0.5 rounded-md text-[10px] font-semibold transition-all cursor-pointer"
+                  className="px-2 py-0.5 rounded-md text-[10px] font-semibold transition-colors cursor-pointer"
                   style={{
-                    backgroundColor: active ? t.keyboard.accentBg : 'rgba(255,255,255,0.06)',
+                    backgroundColor: active ? t.keyboard.accentBg : 'rgba(255,255,255,0.08)',
                     color: active ? t.keyboard.accentText : '#cbd5e1',
                     border: active
-                      ? `1px solid ${t.keyboard.glowColor}`
-                      : '1px solid rgba(255,255,255,0.08)',
+                      ? `1px solid ${t.keyboard.chassisBorder}`
+                      : '1px solid rgba(255,255,255,0.1)',
                   }}
                 >
                   {t.name}
@@ -298,8 +330,8 @@ export function Keyboard3D({
             })}
           </div>
 
-          <div className="flex items-center gap-1 bg-black/35 p-0.5 rounded-lg border border-white/10 text-[10px]">
-            <Monitor className="w-3 h-3 ml-1.5 opacity-70" />
+          <div className="flex items-center gap-1 bg-black/40 p-0.5 rounded-lg border border-white/10 text-[10px]">
+            <Monitor className="w-3 h-3 ml-1.5 opacity-75" />
             {(['mac', 'windows'] as const).map((os) => (
               <button
                 key={os}
@@ -318,7 +350,7 @@ export function Keyboard3D({
         </div>
 
         {/* Recessed Switch Plate */}
-        <div className="w-full rounded-xl p-2 sm:p-2.5 bg-black/45 border border-black/60 shadow-inner flex flex-col gap-2 sm:gap-2.5">
+        <div className="w-full rounded-xl p-2 sm:p-2.5 bg-black/50 border border-black/60 flex flex-col gap-2 sm:gap-2.5">
           {rows.map((row, rIdx) => (
             <div key={rIdx} className="w-full flex items-stretch gap-1 sm:gap-1.5">
               {row.map((keyDef) => {
@@ -348,9 +380,15 @@ export function Keyboard3D({
                       : kbPalette.alphaText;
 
                 return (
-                  <div
+                  <button
                     key={keyDef.code}
-                    className={`relative h-10 sm:h-12 md:h-[52px] rounded-lg transition-all duration-75 flex flex-col justify-center px-1.5 sm:px-2.5 min-w-0 ${
+                    type="button"
+                    tabIndex={-1}
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      handleMouseKeyClick(keyDef);
+                    }}
+                    className={`relative h-10 sm:h-12 md:h-[52px] rounded-lg transition-all duration-75 flex flex-col justify-center px-1.5 sm:px-2.5 min-w-0 cursor-pointer ${
                       keyDef.align === 'left'
                         ? 'items-start'
                         : keyDef.align === 'right'
@@ -363,20 +401,13 @@ export function Keyboard3D({
                       backgroundColor: isError ? '#ff2e55' : baseBg,
                       color: isError ? '#ffffff' : baseText,
                       boxShadow: isPressed
-                        ? `0 2px 0 0 ${skirtColor}, 0 0 18px ${
-                            isError ? '#ff2e55' : kbPalette.glowColor
-                          }, inset 0 2px 4px rgba(255,255,255,0.35)`
-                        : isTarget
-                          ? `0 8px 0 0 ${skirtColor}, 0 10px 16px rgba(0,0,0,0.45), 0 0 14px ${kbPalette.glowColor}, inset 0 2px 0 rgba(255,255,255,0.3)`
-                          : `0 8px 0 0 ${skirtColor}, 0 10px 14px rgba(0,0,0,0.42), inset 0 2px 0 rgba(255,255,255,0.22)`,
+                        ? `0 2px 0 0 ${skirtColor}`
+                        : `0 8px 0 0 ${skirtColor}, 0 10px 12px rgba(0,0,0,0.4)`,
                       border: isTarget
-                        ? `2px solid ${kbPalette.glowColor}`
+                        ? `2px solid ${kbPalette.chassisBorder}`
                         : '1px solid rgba(255,255,255,0.14)',
                     }}
                   >
-                    {/* Sculpted keycap dish highlight */}
-                    <span className="pointer-events-none absolute inset-x-1 top-1 h-1/2 rounded-t-md bg-gradient-to-b from-white/15 to-transparent" />
-
                     {keyDef.subLabel && (
                       <span className="relative text-[9px] sm:text-[10px] leading-none opacity-80 mb-0.5">
                         {keyDef.subLabel}
@@ -385,36 +416,32 @@ export function Keyboard3D({
                     <span
                       className={`relative leading-none font-bold truncate ${
                         role === 'mod'
-                          ? 'text-[9px] sm:text-[10px] uppercase tracking-wider'
+                          ? 'text-[9px] sm:text-[10px] tracking-wide'
                           : 'text-[11px] sm:text-xs md:text-sm'
                       }`}
                     >
                       {keyDef.label}
                     </span>
 
-                    {/* Spacebar Character Edition branding */}
                     {keyDef.code === 'Space' && (
-                      <span className="relative text-[9px] uppercase tracking-[0.25em] opacity-75 font-bold">
+                      <span className="relative text-[9px] uppercase tracking-[0.25em] opacity-80 font-bold">
                         {kbPalette.subtitle}
                       </span>
                     )}
 
-                    {/* Caps Lock LED */}
                     {keyDef.code === 'CapsLock' && (
                       <span
                         className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full"
                         style={{
-                          backgroundColor: capsLock ? kbPalette.glowColor : 'rgba(0,0,0,0.35)',
-                          boxShadow: capsLock ? `0 0 8px ${kbPalette.glowColor}` : 'none',
+                          backgroundColor: capsLock ? kbPalette.accentBg : 'rgba(0,0,0,0.35)',
                         }}
                       />
                     )}
 
-                    {/* F & J tactile homing bar */}
                     {isHomeRowBump && (
                       <span className="absolute bottom-1.5 w-3.5 h-0.5 rounded-full bg-current opacity-60" />
                     )}
-                  </div>
+                  </button>
                 );
               })}
             </div>

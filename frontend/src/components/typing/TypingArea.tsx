@@ -26,6 +26,7 @@ interface TypingAreaProps {
   themeId: string;
   onOsLayoutChange: (os: OsKeyboardLayout) => void;
   onThemeChange: (id: string) => void;
+  onVirtualKeyPress: (key: string, code: string) => void;
   onKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) => void;
   onRestart: () => void;
   onFinishZen: () => void;
@@ -52,6 +53,7 @@ export function TypingArea({
   themeId,
   onOsLayoutChange,
   onThemeChange,
+  onVirtualKeyPress,
   onKeyDown,
   onRestart,
   onFinishZen,
@@ -149,8 +151,8 @@ export function TypingArea({
 
   return (
     <div className="w-full flex flex-col gap-4 sm:gap-5">
-      {/* Full-Width Typing Deck Card */}
-      <div className="w-full rounded-2xl bg-[var(--sub-alt-color)]/80 border border-[var(--sub-color)]/25 shadow-[0_18px_40px_rgba(0,0,0,0.28)] overflow-hidden">
+      {/* Full-Width Typing Deck Card (Solid Colors) */}
+      <div className="w-full rounded-2xl bg-[var(--sub-alt-color)] border border-[var(--sub-color)]/30 shadow-lg overflow-hidden">
         {/* Top Progress Strip */}
         <div className="w-full h-1.5 bg-[var(--bg-color)]">
           <div
@@ -206,8 +208,8 @@ export function TypingArea({
           />
 
           {!isFocused && (
-            <div className="absolute inset-0 z-20 flex items-center justify-center bg-[var(--bg-color)]/75 backdrop-blur-[3px]">
-              <span className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--sub-alt-color)] border border-[var(--sub-color)]/30 text-sm text-[var(--text-color)] shadow-lg">
+            <div className="absolute inset-0 z-20 flex items-center justify-center bg-[var(--bg-color)]/90">
+              <span className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--sub-alt-color)] border border-[var(--main-color)] text-sm text-[var(--text-color)]">
                 <MousePointerClick className="w-4 h-4 text-[var(--main-color)]" />
                 Click deck or press any key to resume
               </span>
@@ -274,6 +276,7 @@ export function TypingArea({
           themeId={themeId}
           onOsLayoutChange={onOsLayoutChange}
           onThemeChange={onThemeChange}
+          onVirtualKeyPress={onVirtualKeyPress}
         />
       )}
     </div>
