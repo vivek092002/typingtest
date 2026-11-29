@@ -275,7 +275,7 @@ export function Keyboard3D({
   const targetCodes = getTargetCodes(nextExpectedChar);
 
   return (
-    <div className="w-full select-none" style={{ perspective: '1200px' }}>
+    <div className="w-full max-w-[780px] mx-auto select-none" style={{ perspective: '1200px' }}>
       {/* Solid-Color Tilted 3D Mechanical Keyboard Chassis */}
       <div
         className="relative w-full rounded-2xl p-2.5 sm:p-4 transition-colors duration-200"
