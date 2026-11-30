@@ -141,6 +141,7 @@ export function ModeBar({
           <div className="inline-flex items-center gap-1 text-[var(--sub-color)]">
             <Hash className="w-3 h-3" />
             <select
+              aria-label="Typing language"
               value={language}
               onChange={(e) => onLanguageChange(e.target.value as LanguageMode)}
               className="bg-transparent text-[var(--sub-color)] hover:text-[var(--text-color)] focus:outline-none cursor-pointer"

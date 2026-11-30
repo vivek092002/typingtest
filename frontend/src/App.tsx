@@ -17,10 +17,8 @@ import {
 import { Toaster, toast } from 'sonner';
 import {
   fetchMe,
-  fetchSettings,
-  getStoredToken,
   saveSettings,
-  setStoredToken,
+  setAccessToken,
   submitTestResult,
 } from './api/client';
 import { AuthModal } from './components/auth/AuthModal';
@@ -32,6 +30,7 @@ import { CommandPalette } from './components/ui/CommandPalette';
 import { LeaderboardView } from './components/ui/LeaderboardView';
 import { THEME_PRESETS, applyThemeTokens } from './data/themes';
 import { useSound } from './hooks/useSound';
+import { supabase } from './lib/supabase';
 import { CompletedTestPayload, useTypingEngine } from './hooks/useTypingEngine';
 import {
   AuthResponse,
@@ -107,16 +106,33 @@ export function App() {
   }, [osLayout]);
 
   useEffect(() => {
-    const token = getStoredToken();
-    if (!token) return;
-    Promise.all([fetchMe(), fetchSettings()])
-      .then(([profile, remoteSettings]) => {
-        setUser(profile);
-        setSettings(remoteSettings);
-      })
-      .catch(() => {
-        setStoredToken(null);
-      });
+    if (!supabase) return;
+    let active = true;
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setAccessToken(session?.access_token ?? null);
+    });
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (!active) return;
+      if (error) {
+        toast.error(`Could not restore your sign-in: ${error.message}`);
+        return;
+      }
+      if (!data.session) return;
+      setAccessToken(data.session.access_token);
+      fetchMe()
+        .then((auth) => {
+          if (!active) return;
+          setUser(auth.user);
+          setSettings(auth.settings);
+        })
+        .catch(() => {
+          if (active) toast.error('Could not load your account from the backend.');
+        });
+    });
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
   }, []);
 
   useEffect(() => {
@@ -180,7 +196,7 @@ export function App() {
     [user]
   );
 
-  const { playKey } = useSound(settings.soundProfile);
+  const { playClick, playKey } = useSound(settings.soundProfile);
 
   const engine = useTypingEngine({
     mode,
@@ -193,13 +209,18 @@ export function App() {
   });
 
   const handleAuthSuccess = (auth: AuthResponse) => {
-    setStoredToken(auth.token);
     setUser(auth.user);
     setSettings(auth.settings);
   };
 
-  const handleLogout = () => {
-    setStoredToken(null);
+  const handleLogout = async () => {
+    if (!supabase) return;
+    const { error } = await supabase.auth.signOut();
+    if (error) {
+      toast.error(`Could not sign out: ${error.message}`);
+      return;
+    }
+    setAccessToken(null);
     setUser(null);
     if (view === 'profile') setView('type');
     toast.info('Signed out');
@@ -224,12 +245,15 @@ export function App() {
       : engine.elapsedSeconds;
 
   return (
-    <div className="min-h-screen w-full flex flex-col justify-between px-4 sm:px-6 lg:px-8 py-4 sm:py-5 max-w-[1440px] mx-auto">
+    <div
+      className="min-h-screen w-full flex flex-col justify-between px-3 sm:px-5 lg:px-7 py-3 sm:py-4 max-w-[1560px] mx-auto"
+      onClickCapture={playClick}
+    >
       <Toaster position="bottom-right" theme="dark" />
 
       {/* Top Studio Header */}
       <header
-        className={`flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[var(--sub-color)]/15 transition-opacity duration-300 ${
+        className={`flex flex-wrap items-center justify-between gap-3 px-3 py-3 border-b-4 border-[var(--text-color)] bg-[var(--sub-alt-color)] transition-opacity duration-300 ${
           isTypingActive ? 'opacity-25 pointer-events-none' : 'opacity-100'
         }`}
       >
@@ -241,7 +265,7 @@ export function App() {
             <span className="p-1.5 rounded-lg bg-[var(--main-color)] text-[var(--bg-color)]">
               <Keyboard className="w-5 h-5" />
             </span>
-            <span>keyflow</span>
+            <span>KEYFLOW</span>
           </button>
 
           <nav className="flex items-center gap-1.5 text-xs">
@@ -324,46 +348,46 @@ export function App() {
 
       {/* Main Content */}
       <main className="flex-1 py-5 flex flex-col justify-center">
+        <h1 className="sr-only">Typing test</h1>
         {view === 'type' && (
-          <div className="w-full grid grid-cols-1 lg:grid-cols-[270px_1fr] gap-5 items-start">
-            {/* Left Bento Telemetry & Controls Sidebar (Responsive top strip on mobile/tablet) */}
-            <aside className="w-full flex flex-col gap-3">
-              {/* Live Telemetry Cards */}
-              <div className="grid grid-cols-3 lg:grid-cols-1 gap-2.5 tabular-nums">
-                <div className="p-3.5 rounded-xl bg-[var(--sub-alt-color)] border border-[var(--sub-color)]/20 flex flex-col justify-between">
-                  <span className="text-[11px] uppercase tracking-wider text-[var(--sub-color)] flex items-center gap-1.5">
-                    <Timer className="w-3.5 h-3.5 text-[var(--main-color)]" />
-                    {mode === 'time' ? 'remaining' : mode === 'words' || mode === 'quote' ? 'words' : 'elapsed'}
-                  </span>
-                  <span className="text-2xl sm:text-3xl font-bold text-[var(--main-color)] mt-1">
-                    {mode === 'time'
-                      ? `${remainingTime}s`
-                      : mode === 'words' || mode === 'quote'
-                        ? `${engine.activeWordIndex}/${engine.words.length}`
-                        : `${engine.elapsedSeconds}s`}
-                  </span>
-                </div>
-
-                <div className="p-3.5 rounded-xl bg-[var(--sub-alt-color)] border border-[var(--sub-color)]/20 flex flex-col justify-between">
-                  <span className="text-[11px] uppercase tracking-wider text-[var(--sub-color)] flex items-center gap-1.5">
-                    <Gauge className="w-3.5 h-3.5 text-[var(--main-color)]" /> speed
-                  </span>
-                  <span className="text-2xl sm:text-3xl font-bold text-[var(--text-color)] mt-1">
-                    {engine.status === 'running' ? engine.liveWpm : engine.completedPayload ? Math.round(engine.completedPayload.wpm) : 0}
-                    <span className="text-xs font-normal text-[var(--sub-color)] ml-1">wpm</span>
-                  </span>
-                </div>
-
-                <div className="p-3.5 rounded-xl bg-[var(--sub-alt-color)] border border-[var(--sub-color)]/20 flex flex-col justify-between">
-                  <span className="text-[11px] uppercase tracking-wider text-[var(--sub-color)] flex items-center gap-1.5">
-                    <Target className="w-3.5 h-3.5 text-[var(--main-color)]" /> accuracy
-                  </span>
-                  <span className="text-2xl sm:text-3xl font-bold text-[var(--text-color)] mt-1">
-                    {engine.liveAccuracy}%
-                  </span>
-                </div>
+          <div className="w-full grid grid-cols-1 lg:grid-cols-[145px_minmax(0,1fr)_270px] gap-5 items-start">
+            <div className="live-metrics-panel p-3.5 rounded-xl tabular-nums lg:order-1">
+              <div className="grid grid-cols-3 gap-3 lg:grid-cols-1 lg:gap-0">
+              <div className="flex min-w-0 flex-col justify-between lg:border-b lg:border-[var(--sub-color)]/20 lg:py-2">
+                <span className="text-[10px] uppercase tracking-wider text-[var(--sub-color)] flex items-center gap-1.5">
+                  <Timer className="w-3.5 h-3.5 text-[var(--main-color)]" />
+                  {mode === 'time' ? 'remaining' : mode === 'words' || mode === 'quote' ? 'words' : 'elapsed'}
+                </span>
+                <span className="text-xl sm:text-2xl font-bold text-[var(--main-color)] mt-1">
+                  {mode === 'time'
+                    ? `${remainingTime}s`
+                    : mode === 'words' || mode === 'quote'
+                      ? `${engine.activeWordIndex}/${engine.words.length}`
+                      : `${engine.elapsedSeconds}s`}
+                </span>
               </div>
+              <div className="flex min-w-0 flex-col justify-between lg:border-b lg:border-[var(--sub-color)]/20 lg:py-2">
+                <span className="text-[10px] uppercase tracking-wider text-[var(--sub-color)] flex items-center gap-1.5">
+                  <Gauge className="w-3.5 h-3.5 text-[var(--main-color)]" /> speed
+                </span>
+                <span className="text-xl sm:text-2xl font-bold text-[var(--main-color)] mt-1">
+                  {engine.status === 'running' ? engine.liveWpm : engine.completedPayload ? Math.round(engine.completedPayload.wpm) : 0}
+                  <span className="text-xs font-normal text-[var(--sub-color)] ml-1">wpm</span>
+                </span>
+              </div>
+              <div className="flex min-w-0 flex-col justify-between lg:py-2">
+                <span className="text-[10px] uppercase tracking-wider text-[var(--sub-color)] flex items-center gap-1.5">
+                  <Target className="w-3.5 h-3.5 text-[var(--main-color)]" /> accuracy
+                </span>
+                <span className="text-xl sm:text-2xl font-bold text-[var(--main-color)] mt-1">
+                  {engine.liveAccuracy}%
+                </span>
+              </div>
+              </div>
+            </div>
 
+            {/* Telemetry and controls move beside the keyboard on desktop */}
+            <aside className="w-full flex flex-col gap-3 lg:order-3">
               {/* Mode & Language Controls Card */}
               <div
                 className={`p-3.5 rounded-xl bg-[var(--sub-alt-color)]/80 border border-[var(--sub-color)]/20 flex flex-col gap-3 text-xs transition-opacity duration-300 ${
@@ -447,6 +471,7 @@ export function App() {
                     <div className="inline-flex items-center gap-1 bg-[var(--bg-color)] px-2 py-1 rounded-md text-[var(--text-color)]">
                       <Hash className="w-3 h-3 text-[var(--main-color)]" />
                       <select
+                        aria-label="Typing language"
                         value={language}
                         onChange={(e) => setLanguage(e.target.value as LanguageMode)}
                         className="bg-transparent focus:outline-none cursor-pointer text-xs"
@@ -463,6 +488,7 @@ export function App() {
                 {/* Font Style & Size Controls */}
                 <div className="flex items-center justify-between gap-2 pt-2 border-t border-[var(--sub-color)]/15">
                   <select
+                    aria-label="Typing font"
                     value={settings.fontFamily}
                     onChange={(e) => updateSettings({ fontFamily: e.target.value })}
                     className="bg-[var(--bg-color)] px-2 py-1 rounded-md text-[var(--text-color)] focus:outline-none cursor-pointer text-xs flex-1"
@@ -496,7 +522,7 @@ export function App() {
             </aside>
 
             {/* Right Main Typing Stage + Full-Width 3D Keyboard */}
-            <section className="w-full min-w-0">
+            <section className="w-full min-w-0 lg:order-2">
               {engine.status === 'finished' && engine.completedPayload ? (
                 <ResultsScreen
                   payload={engine.completedPayload}
@@ -546,7 +572,7 @@ export function App() {
           isTypingActive ? 'opacity-20 pointer-events-none' : 'opacity-100'
         }`}
       >
-        <span>keyflow studio · tab+enter reset · esc command palette</span>
+        <span>keyflow studio · tab reset · esc command palette</span>
         <span>spring boot + postgresql + react</span>
       </footer>
 

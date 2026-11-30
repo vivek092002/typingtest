@@ -62,7 +62,6 @@ export function TypingArea({
   const [isFocused, setIsFocused] = useState(true);
   const [scrollOffset, setScrollOffset] = useState(0);
   const [caretPos, setCaretPos] = useState({ x: 0, y: 0, width: 2, height: fontSize * 1.35 });
-  const tabPressedRef = useRef(false);
 
   const focusInput = useCallback(() => {
     inputRef.current?.focus();
@@ -116,15 +115,6 @@ export function TypingArea({
   const handleGlobalKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Tab') {
       e.preventDefault();
-      tabPressedRef.current = true;
-      window.setTimeout(() => {
-        tabPressedRef.current = false;
-      }, 600);
-      return;
-    }
-    if (e.key === 'Enter' && tabPressedRef.current) {
-      e.preventDefault();
-      tabPressedRef.current = false;
       onRestart();
       return;
     }
@@ -150,7 +140,7 @@ export function TypingArea({
   return (
     <div className="w-full flex flex-col gap-4 sm:gap-5">
       {/* Full-Width Typing Deck Card */}
-      <div className="w-full rounded-2xl bg-[var(--sub-alt-color)]/80 border border-[var(--sub-color)]/25 shadow-[0_18px_40px_rgba(0,0,0,0.28)] overflow-hidden">
+      <div className="w-full bg-[var(--sub-alt-color)] border-4 border-[var(--text-color)] shadow-[8px_8px_0_var(--text-color)] overflow-hidden">
         {/* Top Progress Strip */}
         <div className="w-full h-1.5 bg-[var(--bg-color)]">
           <div
@@ -176,7 +166,7 @@ export function TypingArea({
             )}
             <button
               onClick={onRestart}
-              title="Restart test (Tab + Enter)"
+              title="Restart test (Tab)"
               className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[var(--bg-color)] text-[var(--sub-color)] hover:text-[var(--main-color)] transition-colors cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />

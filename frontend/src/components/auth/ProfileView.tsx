@@ -21,7 +21,7 @@ export function ProfileView({ user }: ProfileViewProps) {
   return (
     <div className="w-full max-w-4xl mx-auto flex flex-col gap-6">
       {/* Header */}
-      <div className="flex items-center justify-between p-6 rounded-2xl bg-[var(--sub-alt-color)]">
+      <div className="flex items-center justify-between p-6 bg-[var(--sub-alt-color)] border-4 border-[var(--text-color)] shadow-[8px_8px_0_var(--text-color)]">
         <div>
           <h2 className="text-2xl font-semibold text-[var(--main-color)]">{user.username}</h2>
           <p className="text-xs text-[var(--sub-color)] mt-1">

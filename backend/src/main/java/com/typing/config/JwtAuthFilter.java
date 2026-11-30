@@ -1,30 +1,25 @@
 package com.typing.config;
 
-import com.typing.repository.UserRepository;
-import com.typing.service.JwtService;
+import com.typing.service.SupabaseJwtService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 import java.util.Collections;
-import java.util.UUID;
 
 @Component
 public class JwtAuthFilter extends OncePerRequestFilter {
 
-    private final JwtService jwtService;
-    private final UserRepository userRepository;
+    private final SupabaseJwtService jwtService;
 
-    public JwtAuthFilter(JwtService jwtService, UserRepository userRepository) {
+    public JwtAuthFilter(SupabaseJwtService jwtService) {
         this.jwtService = jwtService;
-        this.userRepository = userRepository;
     }
 
     @Override
@@ -36,13 +31,15 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         String header = request.getHeader("Authorization");
         if (header != null && header.startsWith("Bearer ")) {
             String token = header.substring(7);
-            if (jwtService.isTokenValid(token) && SecurityContextHolder.getContext().getAuthentication() == null) {
-                UUID userId = jwtService.extractUserId(token);
-                if (userRepository.existsById(userId)) {
+            if (SecurityContextHolder.getContext().getAuthentication() == null) {
+                try {
+                    var identity = jwtService.validate(token);
                     UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(
-                            userId, null, Collections.emptyList());
-                    auth.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+                            identity.userId(), null, Collections.emptyList());
+                    auth.setDetails(identity);
                     SecurityContextHolder.getContext().setAuthentication(auth);
+                } catch (org.springframework.security.oauth2.jwt.JwtException ex) {
+                    SecurityContextHolder.clearContext();
                 }
             }
         }

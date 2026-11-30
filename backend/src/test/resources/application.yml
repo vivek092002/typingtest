@@ -12,8 +12,10 @@ spring:
     locations: classpath:db/migration
 
 app:
-  jwt:
-    secret: test-typing-website-super-secret-dev-key-change-in-production-256bit
-    expiration-ms: 604800000
+  supabase:
+    url: https://test-project.supabase.co
+    jwt-secret: test-typing-backend-supabase-jwt-secret-at-least-32-bytes-long
+    jwks-url: ""
+    jwt-algorithm: HS256
   cors:
     allowed-origins: http://localhost:5173

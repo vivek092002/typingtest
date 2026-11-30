@@ -17,9 +17,27 @@ export function useSound(profile: SoundProfile) {
     return ctxRef.current;
   }, []);
 
+  const playClick = useCallback(() => {
+    const ctx = getContext();
+    if (!ctx) return;
+
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(780, now);
+    osc.frequency.exponentialRampToValueAtTime(390, now + 0.035);
+    gain.gain.setValueAtTime(0.035, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.045);
+  }, [getContext]);
+
   const playKey = useCallback(
     (isError = false) => {
-      if (profile === 'off') return;
+      if (profile === 'off' && !isError) return;
       const ctx = getContext();
       if (!ctx) return;
 
@@ -69,5 +87,5 @@ export function useSound(profile: SoundProfile) {
     [profile, getContext]
   );
 
-  return { playKey };
+  return { playClick, playKey };
 }

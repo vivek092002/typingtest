@@ -12,7 +12,7 @@ export function LeaderboardView() {
   });
 
   return (
-    <div className="w-full max-w-3xl mx-auto p-6 rounded-2xl bg-[var(--sub-alt-color)]/80">
+    <div className="w-full max-w-3xl mx-auto p-6 bg-[var(--sub-alt-color)] border-4 border-[var(--text-color)] shadow-[8px_8px_0_var(--text-color)]">
       <div className="flex items-center justify-between mb-6">
         <h2 className="text-xl font-semibold text-[var(--text-color)] flex items-center gap-2">
           <Trophy className="w-5 h-5 text-[var(--main-color)]" /> Global Leaderboard

@@ -5,6 +5,79 @@ import { ThemeUniverse } from '../../types';
 
 export type OsKeyboardLayout = 'mac' | 'windows';
 
+const CHARACTER_MARKS: Record<string, { initials: string; motif: string }> = {
+  obsidian_mint: { initials: 'KF', motif: '//' },
+  iron_man: { initials: 'IM', motif: '⌁' },
+  captain_america: { initials: 'CA', motif: '★' },
+  spider_man: { initials: 'SM', motif: '◆' },
+  black_panther: { initials: 'BP', motif: '✦' },
+  hulk: { initials: 'HU', motif: '✊' },
+  thor: { initials: 'TH', motif: '⌁' },
+  batman: { initials: 'BM', motif: '◢◣' },
+  superman: { initials: 'SU', motif: 'S' },
+  flash: { initials: 'FL', motif: 'ϟ' },
+  wonder_woman: { initials: 'WW', motif: 'W' },
+  green_lantern: { initials: 'GL', motif: '◉' },
+  aquaman: { initials: 'AQ', motif: 'Ψ' },
+  sakura_drift: { initials: 'SD', motif: '✿' },
+  midnight_ronin: { initials: 'MR', motif: '刃' },
+  starbound: { initials: 'ST', motif: '✦' },
+};
+
+function CharacterBackdrop({ themeId, color }: { themeId: string; color: string }) {
+  const character = CHARACTER_MARKS[themeId] ?? CHARACTER_MARKS.obsidian_mint;
+
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 z-0 flex items-center justify-end overflow-hidden opacity-20"
+    >
+      <svg
+        viewBox="0 0 720 420"
+        className="absolute right-[-2%] bottom-[-12%] h-[125%] w-[55%]"
+        fill="none"
+      >
+        <circle cx="470" cy="185" r="116" fill={color} fillOpacity="0.16" />
+        <circle cx="470" cy="185" r="82" stroke={color} strokeWidth="8" />
+        <path
+          d="M470 106c-52 0-94 42-94 94v42h188v-42c0-52-42-94-94-94Z"
+          fill={color}
+          fillOpacity="0.2"
+          stroke={color}
+          strokeWidth="8"
+        />
+        <path
+          d="M300 410c12-102 74-158 170-158s158 56 170 158"
+          fill={color}
+          fillOpacity="0.24"
+          stroke={color}
+          strokeWidth="10"
+        />
+        <path d="M412 174h116M470 116v116" stroke={color} strokeWidth="5" opacity="0.75" />
+        <text
+          x="470"
+          y="218"
+          textAnchor="middle"
+          fill={color}
+          fontFamily="JetBrains Mono, monospace"
+          fontSize="82"
+          fontWeight="900"
+        >
+          {character.motif}
+        </text>
+      </svg>
+      <div
+        className="mr-2 sm:mr-6 select-none text-right leading-[0.72]"
+        style={{ WebkitTextStroke: `3px ${color}`, color: 'transparent' }}
+      >
+        <div className="text-[4.5rem] sm:text-[8rem] font-black tracking-[-0.12em]">
+          {character.initials}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 interface KeyDef {
   code: string;
   label: string;
@@ -243,23 +316,23 @@ export function Keyboard3D({
   const targetCodes = getTargetCodes(nextExpectedChar);
 
   return (
-    <div className="w-full select-none" style={{ perspective: '1100px' }}>
+    <div className="w-full select-none">
       {/* Full-width Tilted 3D Mechanical Keyboard Chassis */}
       <div
-        className="relative w-full rounded-2xl p-2.5 sm:p-4 transition-colors duration-200"
+        className="relative w-full overflow-hidden p-2.5 sm:p-4 transition-colors duration-200"
         style={{
           backgroundColor: kbPalette.chassisBg,
-          border: `2px solid color-mix(in srgb, ${kbPalette.chassisBorder} 55%, transparent)`,
-          boxShadow: `0 28px 55px rgba(0,0,0,0.55), 0 0 32px color-mix(in srgb, ${kbPalette.glowColor} 14%, transparent), inset 0 1px 0 rgba(255,255,255,0.14)`,
-          transform: 'rotateX(10deg)',
-          transformStyle: 'preserve-3d',
+          border: '4px solid var(--text-color)',
+          boxShadow: '8px 8px 0 var(--text-color)',
         }}
       >
+        <CharacterBackdrop themeId={themeId} color={kbPalette.glowColor} />
+
         {/* Top Bezel Controls: Universe Tabs (Marvel / DC / Studio) + Character Pills + Mac/Win Switch */}
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5 px-1">
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 mb-2.5 px-1">
           <div className="flex flex-wrap items-center gap-1.5">
             <div className="inline-flex items-center bg-black/40 p-0.5 rounded-lg border border-white/10 mr-1">
-              {(['marvel', 'dc', 'studio'] as const).map((u) => (
+              {(['marvel', 'dc', 'anime', 'studio'] as const).map((u) => (
                 <button
                   key={u}
                   type="button"
@@ -318,7 +391,13 @@ export function Keyboard3D({
         </div>
 
         {/* Recessed Switch Plate */}
-        <div className="w-full rounded-xl p-2 sm:p-2.5 bg-black/45 border border-black/60 shadow-inner flex flex-col gap-2 sm:gap-2.5">
+        <div
+          className="relative z-10 w-full p-3 sm:p-4 border-4 border-[var(--text-color)] flex flex-col gap-3 sm:gap-3.5"
+          style={{
+            backgroundColor: 'color-mix(in srgb, var(--text-color) 18%, transparent)',
+            boxShadow: 'inset 0 8px 18px rgba(0,0,0,0.42)',
+          }}
+        >
           {rows.map((row, rIdx) => (
             <div key={rIdx} className="w-full flex items-stretch gap-1 sm:gap-1.5">
               {row.map((keyDef) => {
@@ -350,7 +429,7 @@ export function Keyboard3D({
                 return (
                   <div
                     key={keyDef.code}
-                    className={`relative h-10 sm:h-12 md:h-[52px] rounded-lg transition-all duration-75 flex flex-col justify-center px-1.5 sm:px-2.5 min-w-0 ${
+                    className={`relative h-12 sm:h-14 md:h-[64px] transition-all duration-75 flex flex-col justify-center px-1.5 sm:px-2.5 min-w-0 ${
                       keyDef.align === 'left'
                         ? 'items-start'
                         : keyDef.align === 'right'
@@ -359,34 +438,32 @@ export function Keyboard3D({
                     }`}
                     style={{
                       flex: `${keyDef.u} 1 0%`,
-                      transform: isPressed ? 'translateY(6px)' : 'translateY(0px)',
+                      transform: isPressed ? 'translateY(7px)' : 'translateY(-3px)',
                       backgroundColor: isError ? '#ff2e55' : baseBg,
                       color: isError ? '#ffffff' : baseText,
-                      boxShadow: isPressed
-                        ? `0 2px 0 0 ${skirtColor}, 0 0 18px ${
-                            isError ? '#ff2e55' : kbPalette.glowColor
-                          }, inset 0 2px 4px rgba(255,255,255,0.35)`
-                        : isTarget
-                          ? `0 8px 0 0 ${skirtColor}, 0 10px 16px rgba(0,0,0,0.45), 0 0 14px ${kbPalette.glowColor}, inset 0 2px 0 rgba(255,255,255,0.3)`
-                          : `0 8px 0 0 ${skirtColor}, 0 10px 14px rgba(0,0,0,0.42), inset 0 2px 0 rgba(255,255,255,0.22)`,
                       border: isTarget
-                        ? `2px solid ${kbPalette.glowColor}`
-                        : '1px solid rgba(255,255,255,0.14)',
+                        ? `3px solid ${kbPalette.glowColor}`
+                        : '3px solid rgba(0,0,0,0.82)',
+                      boxShadow: isPressed
+                        ? `0 3px 0 ${skirtColor}, 0 5px 8px rgba(0,0,0,0.48), inset 0 2px 4px rgba(255,255,255,0.16)`
+                        : isTarget
+                          ? `0 12px 0 ${skirtColor}, 0 15px 14px rgba(0,0,0,0.42), 0 0 0 2px ${kbPalette.glowColor}, 0 0 12px color-mix(in srgb, ${kbPalette.glowColor} 35%, transparent), inset 0 3px 0 rgba(255,255,255,0.34)`
+                          : `0 11px 0 ${skirtColor}, 0 14px 12px rgba(0,0,0,0.38), inset 0 3px 0 rgba(255,255,255,0.28), inset 0 -3px 0 rgba(0,0,0,0.12)`,
                     }}
                   >
                     {/* Sculpted keycap dish highlight */}
                     <span className="pointer-events-none absolute inset-x-1 top-1 h-1/2 rounded-t-md bg-gradient-to-b from-white/15 to-transparent" />
 
                     {keyDef.subLabel && (
-                      <span className="relative text-[9px] sm:text-[10px] leading-none opacity-80 mb-0.5">
+                      <span className="relative text-[10px] sm:text-[12px] leading-none font-black opacity-95 mb-0.5">
                         {keyDef.subLabel}
                       </span>
                     )}
                     <span
-                      className={`relative leading-none font-bold truncate ${
+                      className={`relative leading-none font-black truncate ${
                         role === 'mod'
-                          ? 'text-[9px] sm:text-[10px] uppercase tracking-wider'
-                          : 'text-[11px] sm:text-xs md:text-sm'
+                          ? 'text-[10px] sm:text-[12px] md:text-[13px] uppercase tracking-wider'
+                          : 'text-[13px] sm:text-[15px] md:text-[17px]'
                       }`}
                     >
                       {keyDef.label}

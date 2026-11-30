@@ -14,7 +14,7 @@ export interface ThemeTokens {
   errorExtra: string;
 }
 
-export type ThemeUniverse = 'studio' | 'marvel' | 'dc';
+export type ThemeUniverse = 'studio' | 'marvel' | 'dc' | 'anime';
 
 export interface KeyboardPalette {
   subtitle: string;
@@ -61,7 +61,6 @@ export interface UserProfile {
 }
 
 export interface AuthResponse {
-  token: string;
   user: UserProfile;
   settings: UserSettings;
 }

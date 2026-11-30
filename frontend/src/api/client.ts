@@ -5,13 +5,12 @@ import {
   LeaderboardResponse,
   SubmitResultResponse,
   TestResultDto,
-  UserProfile,
   UserSettings,
   UserStatsDto,
   WpmSample,
 } from '../types';
 
-const TOKEN_KEY = 'keyflow_jwt';
+let accessToken: string | null = null;
 
 export const apiClient = axios.create({
   baseURL: '/api',
@@ -21,44 +20,18 @@ export const apiClient = axios.create({
 });
 
 apiClient.interceptors.request.use((config) => {
-  const token = localStorage.getItem(TOKEN_KEY);
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
+  if (accessToken) {
+    config.headers.Authorization = `Bearer ${accessToken}`;
   }
   return config;
 });
 
-export function getStoredToken(): string | null {
-  return localStorage.getItem(TOKEN_KEY);
+export function setAccessToken(token: string | null) {
+  accessToken = token;
 }
 
-export function setStoredToken(token: string | null) {
-  if (token) {
-    localStorage.setItem(TOKEN_KEY, token);
-  } else {
-    localStorage.removeItem(TOKEN_KEY);
-  }
-}
-
-export async function registerUser(payload: {
-  username: string;
-  email: string;
-  password: string;
-}): Promise<AuthResponse> {
-  const { data } = await apiClient.post<AuthResponse>('/auth/register', payload);
-  return data;
-}
-
-export async function loginUser(payload: {
-  emailOrUsername: string;
-  password: string;
-}): Promise<AuthResponse> {
-  const { data } = await apiClient.post<AuthResponse>('/auth/login', payload);
-  return data;
-}
-
-export async function fetchMe(): Promise<UserProfile> {
-  const { data } = await apiClient.get<UserProfile>('/auth/me');
+export async function fetchMe(): Promise<AuthResponse> {
+  const { data } = await apiClient.get<AuthResponse>('/auth/me');
   return data;
 }
 

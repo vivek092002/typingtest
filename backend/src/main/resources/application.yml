@@ -5,9 +5,9 @@ spring:
   application:
     name: typing-backend
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/typingdb}
-    username: ${DB_USER:typinguser}
-    password: ${DB_PASSWORD:typingpass}
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
@@ -21,8 +21,10 @@ spring:
     locations: classpath:db/migration
 
 app:
-  jwt:
-    secret: ${JWT_SECRET:typing-website-super-secret-dev-key-change-in-production-256bit}
-    expiration-ms: ${JWT_EXPIRATION_MS:604800000}
+  supabase:
+    url: ${SUPABASE_URL:}
+    jwt-secret: ${SUPABASE_JWT_SECRET:}
+    jwks-url: ${SUPABASE_JWKS_URL:}
+    jwt-algorithm: ${SUPABASE_JWT_ALGORITHM:HS256}
   cors:
     allowed-origins: ${CORS_ORIGINS:http://localhost:5173}

@@ -28,7 +28,7 @@ export function CommandPalette({
           No matching command found.
         </Command.Empty>
 
-        {(['marvel', 'dc', 'studio'] as const).map((universe) => (
+        {(['marvel', 'dc', 'anime', 'studio'] as const).map((universe) => (
           <Command.Group
             key={universe}
             heading={
@@ -36,7 +36,9 @@ export function CommandPalette({
                 ? 'Marvel Universe'
                 : universe === 'dc'
                   ? 'DC Universe'
-                  : 'Studio Themes'
+                  : universe === 'anime'
+                    ? 'Anime Themes'
+                    : 'Studio Themes'
             }
           >
             {THEME_PRESETS.filter((t) => t.universe === universe).map((theme) => (
