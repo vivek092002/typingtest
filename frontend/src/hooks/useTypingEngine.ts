@@ -58,6 +58,7 @@ export function useTypingEngine({
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [liveWpm, setLiveWpm] = useState(0);
   const [liveAccuracy, setLiveAccuracy] = useState(100);
+  const [streak, setStreak] = useState(0);
   const [capsLock, setCapsLock] = useState(false);
   const [lastKeyFeedback, setLastKeyFeedback] = useState<{
     code: string;
@@ -95,6 +96,7 @@ export function useTypingEngine({
       setElapsedSeconds(0);
       setLiveWpm(0);
       setLiveAccuracy(100);
+      setStreak(0);
       setLastKeyFeedback(null);
       setCompletedPayload(null);
 
@@ -334,8 +336,10 @@ export function useTypingEngine({
         totalKeystrokesRef.current += 1;
         if (isCorrect) {
           correctKeystrokesRef.current += 1;
+          setStreak((s) => s + 1);
         } else {
           secondErrorsRef.current += 1;
+          setStreak(0);
         }
         setLiveAccuracy(
           Math.round(
@@ -394,6 +398,22 @@ export function useTypingEngine({
     initTest(drill);
   }, [completedPayload, initTest]);
 
+  const processVirtualKey = useCallback(
+    (key: string, code: string) => {
+      const syntheticEvent = {
+        key,
+        code,
+        ctrlKey: false,
+        metaKey: false,
+        altKey: false,
+        getModifierState: () => capsLock,
+        preventDefault: () => {},
+      } as unknown as React.KeyboardEvent<HTMLInputElement>;
+      handleKeyDown(syntheticEvent);
+    },
+    [handleKeyDown, capsLock]
+  );
+
   const activeTargetWord = words[activeWordIndex] ?? '';
   const activeTypedWord = typedWords[activeWordIndex] ?? '';
   const nextExpectedChar =
@@ -410,11 +430,13 @@ export function useTypingEngine({
     elapsedSeconds,
     liveWpm,
     liveAccuracy,
+    streak,
     nextExpectedChar,
     lastKeyFeedback,
     capsLock,
     completedPayload,
     handleKeyDown,
+    processVirtualKey,
     restartTest: () => initTest(),
     repeatTest,
     practiceMissed,

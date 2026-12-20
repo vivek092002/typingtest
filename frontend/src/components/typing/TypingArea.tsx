@@ -24,8 +24,11 @@ interface TypingAreaProps {
   showKeyboard: boolean;
   osLayout: OsKeyboardLayout;
   themeId: string;
+  keyboardWidth: number;
   onOsLayoutChange: (os: OsKeyboardLayout) => void;
   onThemeChange: (id: string) => void;
+  onKeyboardWidthChange: (width: number) => void;
+  onVirtualKeyPress: (key: string, code: string) => void;
   onKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) => void;
   onRestart: () => void;
   onFinishZen: () => void;
@@ -50,8 +53,11 @@ export function TypingArea({
   showKeyboard,
   osLayout,
   themeId,
+  keyboardWidth,
   onOsLayoutChange,
   onThemeChange,
+  onKeyboardWidthChange,
+  onVirtualKeyPress,
   onKeyDown,
   onRestart,
   onFinishZen,
@@ -139,8 +145,8 @@ export function TypingArea({
 
   return (
     <div className="w-full flex flex-col gap-4 sm:gap-5">
-      {/* Full-Width Typing Deck Card */}
-      <div className="w-full bg-[var(--sub-alt-color)] border-4 border-[var(--text-color)] shadow-[8px_8px_0_var(--text-color)] overflow-hidden">
+      {/* Full-Width Typing Deck Card (Solid Colors) */}
+      <div className="w-full rounded-2xl bg-[var(--sub-alt-color)] border border-[var(--sub-color)]/30 shadow-lg overflow-hidden">
         {/* Top Progress Strip */}
         <div className="w-full h-1.5 bg-[var(--bg-color)]">
           <div
@@ -196,8 +202,8 @@ export function TypingArea({
           />
 
           {!isFocused && (
-            <div className="absolute inset-0 z-20 flex items-center justify-center bg-[var(--bg-color)]/88">
-              <span className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--sub-alt-color)] border-2 border-[var(--main-color)] text-sm font-medium text-[var(--text-color)] shadow-lg">
+            <div className="absolute inset-0 z-20 flex items-center justify-center bg-[var(--bg-color)]/90">
+              <span className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--sub-alt-color)] border border-[var(--main-color)] text-sm text-[var(--text-color)]">
                 <MousePointerClick className="w-4 h-4 text-[var(--main-color)]" />
                 Click deck or press any key to resume
               </span>
@@ -262,8 +268,11 @@ export function TypingArea({
           capsLock={capsLock}
           osLayout={osLayout}
           themeId={themeId}
+          keyboardWidth={keyboardWidth}
           onOsLayoutChange={onOsLayoutChange}
           onThemeChange={onThemeChange}
+          onKeyboardWidthChange={onKeyboardWidthChange}
+          onVirtualKeyPress={onVirtualKeyPress}
         />
       )}
     </div>

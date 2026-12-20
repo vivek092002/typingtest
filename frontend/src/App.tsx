@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
   Clock,
+  Flame,
   Gauge,
   Hash,
   Keyboard,
@@ -13,6 +14,7 @@ import {
   Trophy,
   Type,
   User,
+  Volume2,
 } from 'lucide-react';
 import { Toaster, toast } from 'sonner';
 import {
@@ -65,14 +67,20 @@ function loadInitialSettings(): UserSettings {
   }
 }
 
-function loadKeyboardOs(): OsKeyboardLayout {
+function loadKeyboardPrefs(): { osLayout: OsKeyboardLayout; keyboardWidth: number } {
   try {
     const raw = localStorage.getItem(KEYBOARD_PREFS_KEY);
-    if (!raw) return 'mac';
+    if (!raw) return { osLayout: 'mac', keyboardWidth: 780 };
     const parsed = JSON.parse(raw);
-    return parsed.osLayout === 'windows' ? 'windows' : 'mac';
+    return {
+      osLayout: parsed.osLayout === 'windows' ? 'windows' : 'mac',
+      keyboardWidth:
+        typeof parsed.keyboardWidth === 'number'
+          ? Math.min(1150, Math.max(640, parsed.keyboardWidth))
+          : 780,
+    };
   } catch {
-    return 'mac';
+    return { osLayout: 'mac', keyboardWidth: 780 };
   }
 }
 
@@ -83,7 +91,7 @@ const QUOTE_OPTIONS = ['short', 'medium', 'long'];
 export function App() {
   const [view, setView] = useState<'type' | 'leaderboard' | 'profile'>('type');
   const [settings, setSettings] = useState<UserSettings>(loadInitialSettings);
-  const [osLayout, setOsLayout] = useState<OsKeyboardLayout>(loadKeyboardOs);
+  const [kbPrefs, setKbPrefs] = useState(loadKeyboardPrefs);
   const [user, setUser] = useState<UserProfile | null>(null);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -102,8 +110,8 @@ export function App() {
   }, [settings]);
 
   useEffect(() => {
-    localStorage.setItem(KEYBOARD_PREFS_KEY, JSON.stringify({ osLayout }));
-  }, [osLayout]);
+    localStorage.setItem(KEYBOARD_PREFS_KEY, JSON.stringify(kbPrefs));
+  }, [kbPrefs]);
 
   useEffect(() => {
     if (!supabase) return;
@@ -245,10 +253,7 @@ export function App() {
       : engine.elapsedSeconds;
 
   return (
-    <div
-      className="min-h-screen w-full flex flex-col justify-between px-3 sm:px-5 lg:px-7 py-3 sm:py-4 max-w-[1560px] mx-auto"
-      onClickCapture={playClick}
-    >
+    <div className="min-h-screen w-full flex flex-col justify-between px-3 sm:px-6 lg:px-8 py-4">
       <Toaster position="bottom-right" theme="dark" />
 
       {/* Top Studio Header */}
@@ -350,30 +355,52 @@ export function App() {
       <main className="flex-1 py-5 flex flex-col justify-center">
         <h1 className="sr-only">Typing test</h1>
         {view === 'type' && (
-          <div className="w-full grid grid-cols-1 lg:grid-cols-[145px_minmax(0,1fr)_270px] gap-5 items-start">
-            <div className="live-metrics-panel p-3.5 rounded-xl tabular-nums lg:order-1">
-              <div className="grid grid-cols-3 gap-3 lg:grid-cols-1 lg:gap-0">
-              <div className="flex min-w-0 flex-col justify-between lg:border-b lg:border-[var(--sub-color)]/20 lg:py-2">
-                <span className="text-[10px] uppercase tracking-wider text-[var(--sub-color)] flex items-center gap-1.5">
-                  <Timer className="w-3.5 h-3.5 text-[var(--main-color)]" />
-                  {mode === 'time' ? 'remaining' : mode === 'words' || mode === 'quote' ? 'words' : 'elapsed'}
-                </span>
-                <span className="text-xl sm:text-2xl font-bold text-[var(--main-color)] mt-1">
-                  {mode === 'time'
-                    ? `${remainingTime}s`
-                    : mode === 'words' || mode === 'quote'
-                      ? `${engine.activeWordIndex}/${engine.words.length}`
-                      : `${engine.elapsedSeconds}s`}
-                </span>
-              </div>
-              <div className="flex min-w-0 flex-col justify-between lg:border-b lg:border-[var(--sub-color)]/20 lg:py-2">
-                <span className="text-[10px] uppercase tracking-wider text-[var(--sub-color)] flex items-center gap-1.5">
-                  <Gauge className="w-3.5 h-3.5 text-[var(--main-color)]" /> speed
-                </span>
-                <span className="text-xl sm:text-2xl font-bold text-[var(--main-color)] mt-1">
-                  {engine.status === 'running' ? engine.liveWpm : engine.completedPayload ? Math.round(engine.completedPayload.wpm) : 0}
-                  <span className="text-xs font-normal text-[var(--sub-color)] ml-1">wpm</span>
-                </span>
+          <div className="w-full grid grid-cols-1 lg:grid-cols-[270px_1fr] gap-5 items-start">
+            {/* Left Bento Telemetry & Controls Sidebar (Responsive top strip on mobile/tablet) */}
+            <aside className="w-full flex flex-col gap-3">
+              {/* Live Telemetry Cards */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-2.5 tabular-nums">
+                <div className="p-3.5 rounded-xl bg-[var(--sub-alt-color)] border border-[var(--sub-color)]/25 flex flex-col justify-between">
+                  <span className="text-[11px] uppercase tracking-wider text-[var(--sub-color)] flex items-center gap-1.5">
+                    <Timer className="w-3.5 h-3.5 text-[var(--main-color)]" />
+                    {mode === 'time' ? 'remaining' : mode === 'words' || mode === 'quote' ? 'words' : 'elapsed'}
+                  </span>
+                  <span className="text-2xl sm:text-3xl font-bold text-[var(--main-color)] mt-1">
+                    {mode === 'time'
+                      ? `${remainingTime}s`
+                      : mode === 'words' || mode === 'quote'
+                        ? `${engine.activeWordIndex}/${engine.words.length}`
+                        : `${engine.elapsedSeconds}s`}
+                  </span>
+                </div>
+
+                <div className="p-3.5 rounded-xl bg-[var(--sub-alt-color)] border border-[var(--sub-color)]/25 flex flex-col justify-between">
+                  <span className="text-[11px] uppercase tracking-wider text-[var(--sub-color)] flex items-center gap-1.5">
+                    <Gauge className="w-3.5 h-3.5 text-[var(--main-color)]" /> speed
+                  </span>
+                  <span className="text-2xl sm:text-3xl font-bold text-[var(--text-color)] mt-1">
+                    {engine.status === 'running' ? engine.liveWpm : engine.completedPayload ? Math.round(engine.completedPayload.wpm) : 0}
+                    <span className="text-xs font-normal text-[var(--sub-color)] ml-1">wpm</span>
+                  </span>
+                </div>
+
+                <div className="p-3.5 rounded-xl bg-[var(--sub-alt-color)] border border-[var(--sub-color)]/25 flex flex-col justify-between">
+                  <span className="text-[11px] uppercase tracking-wider text-[var(--sub-color)] flex items-center gap-1.5">
+                    <Target className="w-3.5 h-3.5 text-[var(--main-color)]" /> accuracy
+                  </span>
+                  <span className="text-2xl sm:text-3xl font-bold text-[var(--text-color)] mt-1">
+                    {engine.liveAccuracy}%
+                  </span>
+                </div>
+
+                <div className="p-3.5 rounded-xl bg-[var(--sub-alt-color)] border border-[var(--sub-color)]/25 flex flex-col justify-between">
+                  <span className="text-[11px] uppercase tracking-wider text-[var(--sub-color)] flex items-center gap-1.5">
+                    <Flame className="w-3.5 h-3.5 text-[var(--main-color)]" /> streak
+                  </span>
+                  <span className="text-2xl sm:text-3xl font-bold text-[var(--main-color)] mt-1">
+                    {engine.streak}x
+                  </span>
+                </div>
               </div>
               <div className="flex min-w-0 flex-col justify-between lg:py-2">
                 <span className="text-[10px] uppercase tracking-wider text-[var(--sub-color)] flex items-center gap-1.5">
@@ -518,6 +545,29 @@ export function App() {
                     ))}
                   </div>
                 </div>
+
+                {/* Interactive Sound Profile Switcher */}
+                <div className="flex items-center justify-between gap-1.5 pt-2 border-t border-[var(--sub-color)]/15">
+                  <span className="inline-flex items-center gap-1 text-[11px] text-[var(--sub-color)]">
+                    <Volume2 className="w-3.5 h-3.5 text-[var(--main-color)]" />
+                  </span>
+                  <div className="flex flex-1 gap-1 bg-[var(--bg-color)] p-0.5 rounded-md">
+                    {(['off', 'mechanical', 'thock', 'soft'] as const).map((sp) => (
+                      <button
+                        key={sp}
+                        type="button"
+                        onClick={() => updateSettings({ soundProfile: sp })}
+                        className={`flex-1 py-0.5 rounded text-[10px] font-semibold capitalize cursor-pointer ${
+                          settings.soundProfile === sp
+                            ? 'bg-[var(--main-color)] text-[var(--bg-color)]'
+                            : 'text-[var(--sub-color)] hover:text-[var(--text-color)]'
+                        }`}
+                      >
+                        {sp === 'mechanical' ? 'mech' : sp}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
             </aside>
 
@@ -549,10 +599,15 @@ export function App() {
                   smoothCaret={settings.smoothCaret}
                   blindMode={settings.blindMode}
                   showKeyboard={showKeyboard}
-                  osLayout={osLayout}
+                  osLayout={kbPrefs.osLayout}
                   themeId={settings.theme}
-                  onOsLayoutChange={setOsLayout}
+                  keyboardWidth={kbPrefs.keyboardWidth}
+                  onOsLayoutChange={(osLayout) => setKbPrefs((p) => ({ ...p, osLayout }))}
                   onThemeChange={(theme) => updateSettings({ theme })}
+                  onKeyboardWidthChange={(keyboardWidth) =>
+                    setKbPrefs((p) => ({ ...p, keyboardWidth }))
+                  }
+                  onVirtualKeyPress={engine.processVirtualKey}
                   onKeyDown={engine.handleKeyDown}
                   onRestart={engine.restartTest}
                   onFinishZen={engine.finishZen}
