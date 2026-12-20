@@ -24,26 +24,34 @@ export const Word = React.memo(function Word({
   return (
     <div
       ref={wordRef}
-      className={`inline-flex relative mr-[0.6em] mb-[0.35em] select-none ${
+      className={`inline-flex relative mr-[0.6em] mb-[0.35em] select-none rounded-md transition-colors duration-100 ${
+        isActive ? 'bg-[var(--main-color)]/12 px-1 -mx-1 ring-1 ring-[var(--main-color)]/30' : ''
+      } ${
         hasWordError ? 'underline decoration-[var(--error-color)] decoration-2 underline-offset-4' : ''
       }`}
     >
       {word.split('').map((char, idx) => {
         const typedChar = typed[idx];
-        let colorClass = 'text-[var(--sub-color)]';
+        let colorStyle: React.CSSProperties | undefined;
+        let colorClass = '';
 
         if (typedChar !== undefined) {
           if (blindMode || typedChar === char) {
-            colorClass = 'text-[var(--text-color)]';
+            colorClass = 'text-[var(--text-color)] font-semibold';
           } else {
-            colorClass = 'text-[var(--error-color)]';
+            colorClass = 'text-[var(--error-color)] font-semibold';
           }
+        } else if (isActive) {
+          colorStyle = { color: 'color-mix(in srgb, var(--text-color) 85%, transparent)' };
+        } else {
+          colorStyle = { color: 'color-mix(in srgb, var(--text-color) 55%, var(--sub-color))' };
         }
 
         return (
           <span
             key={idx}
             data-letter={idx}
+            style={colorStyle}
             className={`${colorClass} transition-colors duration-75`}
           >
             {char}

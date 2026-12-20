@@ -1,24 +1,42 @@
-# Supabase setup
+# Keyflow Supabase Setup (Pure Supabase Backend)
 
-The browser uses Supabase Auth for email/password and Google OAuth. Spring Boot remains the API and database owner: it validates Supabase access tokens and applies Flyway migrations to the Supabase PostgreSQL database.
+`keyflow` uses **Supabase** for Authentication (Email/Password + Google OAuth), PostgreSQL Database, Row-Level Security (RLS), and server-side score validation (`submit_test_result` RPC) — no separate backend server required.
 
-## Configure Supabase
+---
 
-1. Create a Supabase project and note its project URL, database password, and publishable (or legacy anon) key.
-2. In **Authentication → Providers**, enable Email and configure email confirmation to match the desired signup experience.
-3. Enable Google. Create an OAuth client in Google Cloud and add the Supabase callback URL shown by the provider setup, normally `https://<project-ref>.supabase.co/auth/v1/callback`, to its authorized redirect URIs. Paste the Google client ID and secret into Supabase; neither belongs in this repository or frontend.
-4. In **Authentication → URL Configuration**, set the Site URL to the deployed frontend origin and add redirect URLs for `http://localhost:5173` and the production frontend origin.
-5. In **Project Settings → Database**, obtain the database host, username, and password. Prefer the Supabase pooler connection details if the deployment environment cannot use direct IPv6 database connections. Require TLS (`sslmode=require`).
-6. In **Project Settings → API → JWT Settings**, select the key configuration used to sign access tokens. For legacy HS256 tokens, configure the JWT secret only on the backend. For asymmetric signing, set `SUPABASE_JWT_ALGORITHM` to `ES256` or `RS256` and use the project's JWKS endpoint.
+## 1. Create a Supabase Project
+1. Go to [supabase.com](https://supabase.com/) and create a new project.
+2. Open **SQL Editor** in your Supabase Dashboard, paste the contents of [supabase/schema.sql](file:///Users/vivekkumar/typingwebsite/supabase/schema.sql), and click **Run**.
+   - This creates `users`, `user_settings`, `test_results`, `personal_bests`, and `key_analytics`.
+   - It also sets up the `on_auth_user_created` trigger (auto-creating user profiles & default settings on signup/OAuth), RLS policies, and the `submit_test_result` RPC.
 
-## Environment
+---
 
-Copy `frontend/.env.example` to `frontend/.env.local`, and set the project URL and publishable/anon key. These values are intended to be public; never put the service-role key in the frontend.
+## 2. Enable Google OAuth (Optional)
+1. In your Supabase Dashboard, go to **Authentication → Providers → Google** and toggle it **On**.
+2. Add your Google Cloud OAuth **Client ID** and **Client Secret**.
+3. Under **Authentication → URL Configuration**:
+   - **Site URL**: `http://localhost:5173`
+   - **Redirect URLs**: `http://localhost:5173/**`
 
-Export the values in `backend/.env.example` in the backend process environment. `SUPABASE_JWT_SECRET` is needed for HS256. When using ES256/RS256, leave it empty and configure `SUPABASE_JWT_ALGORITHM`; `SUPABASE_JWKS_URL` is optional and otherwise derived from `SUPABASE_URL`.
+---
 
-Run the backend from `backend/` with those variables set. Flyway applies the versioned schema migrations, and Hibernate remains in `validate` mode. Tests use the independent H2 configuration and do not require Supabase credentials or network access.
+## 3. Configure Frontend Environment Variables
+Create `frontend/.env.local` (copied from [frontend/.env.example](file:///Users/vivekkumar/typingwebsite/frontend/.env.example)):
 
-## Existing accounts
+```env
+VITE_SUPABASE_URL=https://<your-project-ref>.supabase.co
+VITE_SUPABASE_ANON_KEY=<your-supabase-anon-key>
+```
 
-Existing backend-issued passwords are not migrated to Supabase. Users must create or confirm an identity in Supabase; an API request provisions the matching UUID/email and default settings. If a Supabase identity has an email already attached to a different local UUID, the API returns a conflict rather than silently linking accounts. Resolve such account mappings explicitly before rollout.
+Find both values in **Supabase Dashboard → Project Settings → API**.
+
+---
+
+## 4. Run Locally
+```bash
+cd frontend
+npm install
+npm run dev
+```
+Open `http://localhost:5173/`.

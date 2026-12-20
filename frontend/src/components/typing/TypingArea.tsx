@@ -150,8 +150,8 @@ export function TypingArea({
         </div>
 
         {/* Deck Header Bar */}
-        <div className="flex items-center justify-between px-4 sm:px-6 py-2.5 border-b border-[var(--sub-color)]/15 text-xs">
-          <div className="flex items-center gap-2 text-[var(--sub-color)]">
+        <div className="flex items-center justify-between px-4 sm:px-6 py-2.5 border-b border-[var(--sub-color)]/25 text-xs">
+          <div className="flex items-center gap-2 text-[var(--text-color)]">
             <span className="w-2 h-2 rounded-full bg-[var(--main-color)]" />
             <span className="uppercase tracking-wider font-semibold text-[11px]">
               {status === 'running' ? 'live typing' : 'ready'}
@@ -167,7 +167,7 @@ export function TypingArea({
             <button
               onClick={onRestart}
               title="Restart test (Tab)"
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[var(--bg-color)] text-[var(--sub-color)] hover:text-[var(--main-color)] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[var(--bg-color)] text-[var(--text-color)] hover:text-[var(--main-color)] border border-[var(--sub-color)]/30 transition-colors cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>reset</span>
@@ -178,7 +178,7 @@ export function TypingArea({
         {/* Typing Viewport */}
         <div
           onClick={focusInput}
-          className="relative w-full px-4 sm:px-7 py-5 cursor-text"
+          className="relative w-full px-4 sm:px-7 py-5 cursor-text bg-[var(--bg-color)]"
           style={{ height: `${viewportHeight + 40}px`, overflow: 'hidden' }}
         >
           <input
@@ -196,8 +196,8 @@ export function TypingArea({
           />
 
           {!isFocused && (
-            <div className="absolute inset-0 z-20 flex items-center justify-center bg-[var(--bg-color)]/75 backdrop-blur-[3px]">
-              <span className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--sub-alt-color)] border border-[var(--sub-color)]/30 text-sm text-[var(--text-color)] shadow-lg">
+            <div className="absolute inset-0 z-20 flex items-center justify-center bg-[var(--bg-color)]/88">
+              <span className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--sub-alt-color)] border-2 border-[var(--main-color)] text-sm font-medium text-[var(--text-color)] shadow-lg">
                 <MousePointerClick className="w-4 h-4 text-[var(--main-color)]" />
                 Click deck or press any key to resume
               </span>
